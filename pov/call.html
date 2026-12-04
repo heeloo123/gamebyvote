@@ -73,7 +73,11 @@ function draw(r) {
   // call chrome: name + timer, self-view
   cx.fillStyle = 'rgba(0,0,0,.28)'; cx.fillRect(0, 0, W, 64);
   text(ST.caller, 20, 30, 18, '#fff', 'left'); const sec = Math.floor(rr); text(`0:${String(sec).padStart(2, '0')}`, W - 20, 30, 15, '#fff', 'right', 600);
-  cx.save(); rrect(W - 104, 76, 88, 128, 14, '#3b4a5e', 'rgba(255,255,255,.6)'); cx.clip(); cx.fillStyle = '#9fb3c8'; cx.beginPath(); cx.arc(W - 60, 128, 22, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(W - 60, 196, 40, 34, 0, 0, 7); cx.fill(); cx.restore();
+  cx.save(); rrect(W - 86, 74, 70, 100, 12, '#3b4a5e', 'rgba(255,255,255,.6)'); cx.clip(); cx.fillStyle = '#9fb3c8'; cx.beginPath(); cx.arc(W - 51, 114, 17, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(W - 51, 168, 32, 28, 0, 0, 7); cx.fill(); cx.restore();
+  // the stake stays on screen until the vote, so viewers remember what saying yes costs them
+  if (ST.stake) { let fs = 23; cx.font = `800 ${fs}px ${SF}`; while (cx.measureText(ST.stake).width > W - 60 && fs > 14) { fs--; cx.font = `800 ${fs}px ${SF}`; }
+    const w = cx.measureText(ST.stake).width + 32, y = 186;   // below the self-view, clear of the twist text
+    rrect((W - w) / 2, y, w, 50, 25, '#ffcf5c', '#1a1424'); text(ST.stake, W / 2, y + 26, fs, '#1a1424'); }
   // ---------- the twist: a text slides over his face ----------
   if (r > T.twist) {
     const k = ease((r - T.twist) / .3), y = -120 + k * 136, lines = wrap(ST.twist.text, W - 80, 19);

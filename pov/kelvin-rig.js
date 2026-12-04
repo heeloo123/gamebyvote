@@ -6,6 +6,7 @@ export const FACES = {
   beg:     { brow: .9, browY: -4, eye: 1.15, pupil: 1.35, look: 0, mouth: 'curve', curve: -.35, open: .1, tears: .25, sweat: 0, blush: .7, squash: .05, wobble: .4 },
   cry:     { brow: 1, browY: -2, eye: .55, pupil: 1, look: 0, mouth: 'wail', curve: -1, open: .45, tears: 1, sweat: 0, blush: 1, squash: .08, wobble: 1 },
   panic:   { brow: .6, browY: -10, eye: 1.45, pupil: .55, look: .3, mouth: 'open', curve: -.2, open: 1, tears: 0, sweat: 1, blush: 0, squash: -.06, wobble: .6 },
+  sob:     { brow: 1, browY: -4, eye: .7, pupil: 1.2, look: -.2, mouth: 'curve', curve: -.8, open: 0, tears: .9, sweat: 0, blush: .9, squash: .03, wobble: .7 },
   relief:  { brow: -.15, browY: -2, eye: .25, pupil: 1, look: 0, mouth: 'curve', curve: 1, open: .3, tears: .15, sweat: .2, blush: .8, squash: .04, wobble: 0 },
   smug:    { brow: -.5, browY: 2, eye: .6, pupil: 1, look: -.4, mouth: 'curve', curve: .6, open: 0, tears: 0, sweat: 0, blush: .2, squash: 0, wobble: 0 },
 };
@@ -35,7 +36,7 @@ export function drawKelvin(cx, x, y, size, f, t = 0, talk = 0) {
   // blush
   if (f.blush > .02) { cx.fillStyle = `rgba(255,110,150,${.45 * f.blush})`; for (const d of [-1, 1]) { cx.beginPath(); cx.ellipse(d * 105, 40, 34, 20, 0, 0, Math.PI * 2); cx.fill(); } }
   // eyes
-  const eyeH = 46 * Math.max(.12, f.eye), blink = (t % 3.7) < .12 ? .1 : 1;
+  const eyeH = 46 * Math.max(.12, f.eye), blink = ((t + 1.5) % 3.7) < .12 ? .1 : 1;
   for (const d of [-1, 1]) {
     const ex = d * 62, ey = -30;
     cx.fillStyle = '#fff'; cx.strokeStyle = INK; cx.lineWidth = 8;

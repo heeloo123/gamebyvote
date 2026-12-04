@@ -1,6 +1,6 @@
 {
  "title": "Kelvin Needs a Favour: leave",
- "durationMs": 13500,
+ "durationMs": 12800,
  "storyTag": "@gamebyvote",
  "music": false,
  "screens": [
@@ -11,11 +11,6 @@
  ],
  "startScreen": "t",
  "captions": [
-  {
-   "id": "pov",
-   "html": "POV: your Bangkok flight is<br>non-refundable ✈️",
-   "top": 64
-  },
   {
    "id": "s1",
    "html": "Bro… swap Christmas leave? 🥺",
@@ -45,37 +40,27 @@
    "t:go"
   ],
   [
-   0,
-   "show",
-   "pov"
-  ],
-  [
-   1000,
+   400,
    "show",
    "s1"
   ],
   [
-   3300,
+   2700,
    "hide",
    "s1"
   ],
   [
-   3400,
+   2800,
    "show",
    "s2"
   ],
   [
-   5200,
+   4600,
    "hide",
    "s2"
   ],
   [
-   5250,
-   "hide",
-   "pov"
-  ],
-  [
-   10800,
+   10200,
    "show",
    "q"
   ]
@@ -83,21 +68,27 @@
  "taps": [],
  "voice": [
   {
-   "t": 1.0,
+   "t": 0.4,
    "text": "Bro... swap your Christmas leave with me?",
    "voice": "bm_george",
    "speed": 1.0
   },
   {
-   "t": 3.4,
+   "t": 2.8,
    "text": "Please. I really need it.",
    "voice": "bm_george",
    "speed": 1.0
   },
   {
-   "t": 10.9,
+   "t": 10.3,
    "text": "Swap, or keep?",
-   "speed": 1.1
+   "speed": 1.15
+  },
+  {
+   "t": 11.6,
+   "text": "...bro?",
+   "voice": "bm_george",
+   "speed": 0.9
   }
  ],
  "sfx": [
@@ -106,35 +97,35 @@
    "sound": "ring"
   },
   {
-   "t": 0.05,
+   "t": 0.0,
    "sound": "buzz"
   },
   {
-   "t": 5.3,
+   "t": 4.7,
    "sound": "ding"
   },
   {
-   "t": 5.6,
+   "t": 5.0,
    "sound": "heart"
   },
   {
-   "t": 6.5,
+   "t": 5.9,
    "sound": "heart"
   },
   {
-   "t": 7.75,
+   "t": 7.15,
    "sound": "tick"
   },
   {
-   "t": 8.75,
+   "t": 8.15,
    "sound": "tick"
   },
   {
-   "t": 9.75,
+   "t": 9.15,
    "sound": "tick"
   },
   {
-   "t": 10.7,
+   "t": 10.1,
    "sound": "freeze"
   }
  ]

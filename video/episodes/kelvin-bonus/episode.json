@@ -1,0 +1,141 @@
+{
+ "title": "Kelvin Needs a Favour: bonus",
+ "durationMs": 13500,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/call.html?s=bonus&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [
+  {
+   "id": "pov",
+   "html": "POV: Kelvin still owes you S$300 💸",
+   "top": 64
+  },
+  {
+   "id": "s1",
+   "html": "Bro… lend me S$2,000? 🥺",
+   "top": 470
+  },
+  {
+   "id": "s2",
+   "html": "Pay back bonus day. Promise!",
+   "top": 470
+  },
+  {
+   "id": "q",
+   "html": "LEND or NO? 👇",
+   "top": 330,
+   "yellow": true
+  }
+ ],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ],
+  [
+   0,
+   "show",
+   "pov"
+  ],
+  [
+   1000,
+   "show",
+   "s1"
+  ],
+  [
+   3300,
+   "hide",
+   "s1"
+  ],
+  [
+   3400,
+   "show",
+   "s2"
+  ],
+  [
+   5200,
+   "hide",
+   "s2"
+  ],
+  [
+   5250,
+   "hide",
+   "pov"
+  ],
+  [
+   10800,
+   "show",
+   "q"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 1.0,
+   "text": "Bro... lend me two thousand?",
+   "voice": "bm_george",
+   "speed": 1.0
+  },
+  {
+   "t": 3.4,
+   "text": "I pay back on bonus day. Promise!",
+   "voice": "bm_george",
+   "speed": 1.3
+  },
+  {
+   "t": 10.9,
+   "text": "Lend, or no?",
+   "speed": 1.1
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.0,
+   "sound": "ring"
+  },
+  {
+   "t": 0.05,
+   "sound": "buzz"
+  },
+  {
+   "t": 5.3,
+   "sound": "ding"
+  },
+  {
+   "t": 5.6,
+   "sound": "heart"
+  },
+  {
+   "t": 6.5,
+   "sound": "heart"
+  },
+  {
+   "t": 7.75,
+   "sound": "tick"
+  },
+  {
+   "t": 8.75,
+   "sound": "tick"
+  },
+  {
+   "t": 9.75,
+   "sound": "tick"
+  },
+  {
+   "t": 10.7,
+   "sound": "freeze"
+  }
+ ]
+}

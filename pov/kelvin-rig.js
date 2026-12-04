@@ -1,0 +1,89 @@
+// Kelvin, flat-vector big-head rig drawn in canvas code (replaces the 24 px pixel sprite for story clips).
+// drawKelvin(cx, x, y, size, face, t) draws him centred at (x, y); `face` is an expression state (see FACES),
+// blend two with mixFace(a, b, k). `talk` 0..1 opens the mouth for lip-sync, `t` is seconds (idle motion).
+export const FACES = {
+  neutral: { brow: 0, browY: 0, eye: 1, pupil: 1, look: 0, mouth: 'flat', curve: 0, open: 0, tears: 0, sweat: 0, blush: .3, squash: 0, wobble: 0 },
+  beg:     { brow: .9, browY: -4, eye: 1.15, pupil: 1.35, look: 0, mouth: 'curve', curve: -.35, open: .1, tears: .25, sweat: 0, blush: .7, squash: .05, wobble: .4 },
+  cry:     { brow: 1, browY: -2, eye: .55, pupil: 1, look: 0, mouth: 'wail', curve: -1, open: .45, tears: 1, sweat: 0, blush: 1, squash: .08, wobble: 1 },
+  panic:   { brow: .6, browY: -10, eye: 1.45, pupil: .55, look: .3, mouth: 'open', curve: -.2, open: 1, tears: 0, sweat: 1, blush: 0, squash: -.06, wobble: .6 },
+  relief:  { brow: -.15, browY: -2, eye: .25, pupil: 1, look: 0, mouth: 'curve', curve: 1, open: .3, tears: .15, sweat: .2, blush: .8, squash: .04, wobble: 0 },
+  smug:    { brow: -.5, browY: 2, eye: .6, pupil: 1, look: -.4, mouth: 'curve', curve: .6, open: 0, tears: 0, sweat: 0, blush: .2, squash: 0, wobble: 0 },
+};
+export function mixFace(a, b, k) {
+  const o = {};
+  for (const key in a) o[key] = typeof a[key] === 'number' ? a[key] + (b[key] - a[key]) * k : (k < .5 ? a[key] : b[key]);
+  return o;
+}
+const PURPLE = '#8f6bd8', DARK = '#5b3f9e', BELLY = '#c4b0ee', LEAF = '#5fbf6a', LEAF2 = '#3f9a4c', INK = '#1a1424';
+
+export function drawKelvin(cx, x, y, size, f, t = 0, talk = 0) {
+  const s = size / 400;                                 // the rig is designed at 400 px tall
+  const breathe = Math.sin(t * 2.2) * .015, sq = f.squash + breathe;
+  const shake = f.wobble * Math.sin(t * 38) * 2.2;
+  cx.save(); cx.translate(x + shake * s, y); cx.scale(s * (1 + sq), s * (1 - sq));
+  cx.lineJoin = 'round'; cx.lineCap = 'round';
+  // body: a round squash-and-stretch blob
+  cx.fillStyle = PURPLE; cx.strokeStyle = INK; cx.lineWidth = 9;
+  cx.beginPath(); cx.ellipse(0, 20, 170, 175, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+  cx.fillStyle = DARK; cx.beginPath(); cx.ellipse(0, 20, 170, 175, 0, .15 * Math.PI, .85 * Math.PI); cx.ellipse(0, 10, 150, 150, 0, .85 * Math.PI, .15 * Math.PI, true); cx.fill();
+  cx.fillStyle = BELLY; cx.beginPath(); cx.ellipse(0, 158, 58, 26, 0, 0, Math.PI * 2); cx.fill();
+  // sprout
+  cx.save(); cx.translate(0, -150); cx.rotate(Math.sin(t * 3) * .12 + f.wobble * Math.sin(t * 20) * .1);
+  cx.strokeStyle = INK; cx.lineWidth = 9; cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(-6, -28, 4, -48); cx.stroke();
+  for (const d of [-1, 1]) { cx.fillStyle = d < 0 ? LEAF : LEAF2; cx.beginPath(); cx.ellipse(d * 30, -52, 34, 16, d * -.5, 0, Math.PI * 2); cx.fill(); cx.lineWidth = 7; cx.stroke(); }
+  cx.restore();
+  // blush
+  if (f.blush > .02) { cx.fillStyle = `rgba(255,110,150,${.45 * f.blush})`; for (const d of [-1, 1]) { cx.beginPath(); cx.ellipse(d * 105, 40, 34, 20, 0, 0, Math.PI * 2); cx.fill(); } }
+  // eyes
+  const eyeH = 46 * Math.max(.12, f.eye), blink = (t % 3.7) < .12 ? .1 : 1;
+  for (const d of [-1, 1]) {
+    const ex = d * 62, ey = -30;
+    cx.fillStyle = '#fff'; cx.strokeStyle = INK; cx.lineWidth = 8;
+    if (f.eye < .35 && f.curve > .3) {               // happy closed eyes: ^ ^
+      cx.lineWidth = 11; cx.beginPath(); cx.moveTo(ex - 34, ey + 8); cx.quadraticCurveTo(ex, ey - 30, ex + 34, ey + 8); cx.stroke();
+    } else { cx.beginPath(); cx.ellipse(ex, ey, 44, eyeH * blink, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
+    if (eyeH * blink > 12 && !(f.eye < .35 && f.curve > .3)) {
+      const pr = 22 * f.pupil, px = ex + f.look * 16, py = ey + (f.eye < .7 ? 4 : 2);
+      cx.save(); cx.beginPath(); cx.ellipse(ex, ey, 40, eyeH * blink - 3, 0, 0, Math.PI * 2); cx.clip();
+      cx.fillStyle = INK; cx.beginPath(); cx.arc(px, py, pr, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(px - pr * .35, py - pr * .4, pr * .38, 0, Math.PI * 2); cx.fill();
+      cx.beginPath(); cx.arc(px + pr * .3, py + pr * .3, pr * .15, 0, Math.PI * 2); cx.fill();
+      if (f.tears > .1) { cx.fillStyle = `rgba(120,200,255,${.55 * f.tears})`; cx.fillRect(ex - 44, ey + eyeH * .35, 88, eyeH); }   // welling up
+      cx.restore();
+    }
+    // brows: `brow` tilts inner ends up (sad/pleading) or down (angry/smug)
+    const by = ey - eyeH - 20 + f.browY;
+    cx.strokeStyle = INK; cx.lineWidth = 24; cx.beginPath();
+    cx.moveTo(ex - d * 38, by - f.brow * 34); cx.lineTo(ex + d * 34, by + f.brow * 10); cx.stroke();   // inner end up = pleading, down = angry/smug
+  }
+  // tears streaming
+  if (f.tears > .3) {
+    for (const d of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const k = ((t * 1.6 + i / 3 + (d > 0 ? .5 : 0)) % 1), tx = d * (70 + k * 30), ty = -2 + k * 150;
+      cx.globalAlpha = f.tears * (1 - k * .5); cx.fillStyle = '#5ec8ff'; cx.strokeStyle = INK; cx.lineWidth = 5;
+      cx.beginPath(); cx.moveTo(tx, ty - 26); cx.quadraticCurveTo(tx + 18, ty + 6, tx, ty + 16); cx.quadraticCurveTo(tx - 18, ty + 6, tx, ty - 26); cx.fill(); cx.stroke(); cx.globalAlpha = 1;
+    }
+  }
+  // mouth
+  const my = 70, open = Math.min(1, f.open + talk * .7);
+  cx.strokeStyle = INK; cx.lineWidth = 9; cx.fillStyle = '#4a1530';
+  if (open > .15) {
+    const w = f.mouth === 'wail' ? 52 : 46, h = 14 + open * 44, wob = f.wobble * Math.sin(t * 30) * 4;
+    cx.beginPath(); cx.ellipse(0, my + 6 - f.curve * 6, w + wob, h, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+    cx.fillStyle = '#ff7aa0'; cx.beginPath(); cx.ellipse(0, my + 6 - f.curve * 6 + h * .5, w * .55, h * .35, 0, 0, Math.PI); cx.fill();
+  } else {
+    const c = f.curve * 26, wob = f.wobble * Math.sin(t * 30) * 5;
+    cx.beginPath(); cx.moveTo(-44, my - c * .2); cx.quadraticCurveTo(-15, my + c + wob, 0, my + c * .9);
+    cx.quadraticCurveTo(15, my + c - wob, 44, my - c * .2); cx.stroke();
+  }
+  // sweat drops
+  if (f.sweat > .1) {
+    for (const [sx, sy, ph] of [[150, -90, 0], [-155, -60, .5]]) {
+      const k = (t * .9 + ph) % 1; cx.globalAlpha = f.sweat * (1 - k * .5);
+      cx.fillStyle = '#9fdcff'; cx.strokeStyle = INK; cx.lineWidth = 5;
+      cx.beginPath(); cx.moveTo(sx, sy + k * 40 - 24); cx.quadraticCurveTo(sx + 16, sy + k * 40 + 6, sx, sy + k * 40 + 14); cx.quadraticCurveTo(sx - 16, sy + k * 40 + 6, sx, sy + k * 40 - 24); cx.fill(); cx.stroke();
+      cx.globalAlpha = 1;
+    }
+  }
+  cx.restore();
+}

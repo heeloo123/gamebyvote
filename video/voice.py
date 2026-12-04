@@ -36,7 +36,40 @@ def beepclick():
     click = (rng.uniform(-1, 1, n) * np.exp(-np.arange(n) / (SR * 0.004)) * 0.6).astype(np.float32)
     return np.concatenate([beep, gap, beep, gap, click])
 
-SOUNDS = {"beepclick": beepclick}
+def _t(sec): return np.arange(int(SR * sec)) / SR
+
+def ring():
+    """Phone ringing: a two-tone trill, twice."""
+    t = _t(0.42); tone = (np.sin(2 * np.pi * 1300 * t) + np.sin(2 * np.pi * 1650 * t)) * (np.sin(2 * np.pi * 22 * t) > 0) * 0.16
+    return np.concatenate([tone, np.zeros(int(SR * .18)), tone]).astype(np.float32)
+
+def buzz():
+    """Phone vibrating on a desk."""
+    t = _t(0.45); return (np.sign(np.sin(2 * np.pi * 150 * t)) * 0.18 * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * t))).astype(np.float32)
+
+def ding():
+    """Message notification: two soft notes."""
+    out = []
+    for f in (1318, 1976):
+        t = _t(0.22); out.append(np.sin(2 * np.pi * f * t) * np.exp(-t * 12) * 0.35)
+    return np.concatenate(out).astype(np.float32)
+
+def tick():
+    """Countdown tick."""
+    t = _t(0.05); return (np.sin(2 * np.pi * 2400 * t) * np.exp(-t * 90) * 0.5).astype(np.float32)
+
+def heart():
+    """Heartbeat: lub-dub."""
+    def thump(f, a):
+        t = _t(0.12); return np.sin(2 * np.pi * f * t) * np.exp(-t * 28) * a
+    return np.concatenate([thump(55, .9), np.zeros(int(SR * .1)), thump(48, .7)]).astype(np.float32)
+
+def freeze():
+    """Record-scratch style stop for the freeze frame."""
+    t = _t(0.25); rng = np.random.default_rng(7)
+    return (rng.uniform(-1, 1, len(t)) * np.exp(-t * 14) * 0.35 + np.sin(2 * np.pi * (900 - 2400 * t) * t) * np.exp(-t * 10) * 0.3).astype(np.float32)
+
+SOUNDS = {"beepclick": beepclick, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze}
 
 def main(name, seconds, out_path):
     ep = json.loads((VIDEO / "episodes" / name / "episode.json").read_text())

@@ -1,0 +1,132 @@
+{
+ "title": "Kelvin Needs a Favour: luckydraw",
+ "durationMs": 14000,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/call.html?s=luckydraw&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [
+  {
+   "id": "s1",
+   "html": "Bro… give me your iPhone? 🥺",
+   "top": 470
+  },
+  {
+   "id": "s2",
+   "html": "My son asked all year.",
+   "top": 470
+  },
+  {
+   "id": "q",
+   "html": "GIVE or KEEP? 👇",
+   "top": 330,
+   "yellow": true
+  }
+ ],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ],
+  [
+   400,
+   "show",
+   "s1"
+  ],
+  [
+   2700,
+   "hide",
+   "s1"
+  ],
+  [
+   2800,
+   "show",
+   "s2"
+  ],
+  [
+   4600,
+   "hide",
+   "s2"
+  ],
+  [
+   10200,
+   "show",
+   "q"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.4,
+   "text": "Bro... give me your iPhone prize?",
+   "voice": "bm_george",
+   "speed": 1.0
+  },
+  {
+   "t": 2.8,
+   "text": "My son's been asking for one all year.",
+   "voice": "bm_george",
+   "speed": 1.15
+  },
+  {
+   "t": 10.3,
+   "text": "Give, or keep?",
+   "speed": 1.15
+  },
+  {
+   "t": 11.6,
+   "text": "...bro?",
+   "voice": "bm_george",
+   "speed": 0.9
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.0,
+   "sound": "ring"
+  },
+  {
+   "t": 0.0,
+   "sound": "buzz"
+  },
+  {
+   "t": 4.7,
+   "sound": "ding"
+  },
+  {
+   "t": 5.0,
+   "sound": "heart"
+  },
+  {
+   "t": 5.9,
+   "sound": "heart"
+  },
+  {
+   "t": 7.15,
+   "sound": "tick"
+  },
+  {
+   "t": 8.15,
+   "sound": "tick"
+  },
+  {
+   "t": 9.15,
+   "sound": "tick"
+  },
+  {
+   "t": 10.1,
+   "sound": "freeze"
+  }
+ ]
+}

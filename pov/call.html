@@ -104,6 +104,12 @@ function draw(r) {
       cx.lineWidth = 6; cx.strokeStyle = '#1a1424';
     }
   }
+  // part tag (series), and the follow end card after Kelvin's last line
+  if (ST.part && r < T.twist) { rrect(16, 52, 76, 26, 13, '#ff3b6b'); text(`PART ${ST.part}`, 54, 66, 13, '#fff'); }
+  if (T.end && r > T.freeze + .6) {             // small follow hook under the vote question; the question stays on screen
+    const k = ease((r - T.freeze - .6) / .3), y = H * .6, p = 1 + Math.sin(r * 6) * .03;
+    cx.save(); cx.globalAlpha = k; cx.translate(W / 2, y); cx.scale(p, p); rrect(-118, -20, 236, 40, 20, '#ff3b6b', '#fff'); text('Follow for Part 2 👀', 0, 1, 19, '#fff'); cx.restore();
+  }
   // ---------- freeze ----------
   if (r > T.freeze) {
     const k = ease((r - T.freeze) / .2);

@@ -21,4 +21,22 @@ export const STORIES = {
     twist: { icon: '👔', from: 'Boss Tan', text: 'His bonus is frozen. He took the blame for YOUR mistake.' },
     choices: [['LEND', 'Ok, transferring now', '#2f9e6a'], ['NO', 'Sorry bro, cannot', '#d9443a']],
   },
+  luckydraw: {  // daily post Tue 8 Dec: "The Lucky Draw" (company D&D)
+    caller: 'Kelvin 🥺', wall: '#3a1e2e', room: '#1a0f18', stake: "📱 iPhone S$1,599 · your phone's cracked", part: 1,
+    bokeh: [[.12, .1, 38, '#ffd36b'], [.8, .12, 32, '#ff6b9e'], [.6, .3, 24, '#ffd36b'], [.15, .4, 28, '#b36bff'], [.9, .42, 20, '#6bd3ff']],
+    times: { answer: 0, twist: 4.7, drafts: 7.1, freeze: 10.1, end: 12.5 },
+    faces: [['beg', 0], ['cry', 2.7], ['sob', 4.8], ['beg', 11.5]],
+    talk: [[.4, 2.4], [2.8, 4.4], [11.6, 12.3]],
+    twist: { icon: '📋', from: 'Admin Jess', text: 'FYI Kelvin gave his own draw ticket to the cleaner auntie.' },
+    choices: [['GIVE', "Ok bro, it's yours 🎁", '#2f9e6a'], ['KEEP', 'Sorry, my phone damn cracked', '#d9443a']],
+  },
+  countdown: {  // daily post Wed 9 Dec: "The Countdown" (NYE)
+    caller: 'Kelvin 🥺', wall: '#1e2a4a', room: '#0d1424', stake: '🎆 You promised her parents NYE', part: 1,
+    bokeh: [[.1, .1, 36, '#ffd36b'], [.85, .08, 30, '#6bd3ff'], [.55, .28, 26, '#ff6b9e'], [.2, .4, 30, '#ffd36b'], [.88, .4, 22, '#7bff9a']],
+    times: { answer: 0, twist: 4.7, drafts: 7.1, freeze: 10.1, end: 12.5 },
+    faces: [['beg', 0], ['cry', 2.7], ['beg', 4.8], ['sob', 10.1], ['beg', 11.5]],
+    talk: [[.4, 2.6], [2.8, 4.4], [11.6, 12.3]],
+    twist: { icon: '❤️', from: 'Babe', text: 'Dinner with my parents on the 31st. You PROMISED.' },
+    choices: [['COVER', 'Ok, go propose bro 💍', '#2f9e6a'], ['NO', "Sorry, can't break my promise", '#d9443a']],
+  },
 };

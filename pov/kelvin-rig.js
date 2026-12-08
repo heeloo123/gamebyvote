@@ -17,8 +17,13 @@ export function mixFace(a, b, k) {
 }
 const PURPLE = '#8f6bd8', DARK = '#5b3f9e', BELLY = '#c4b0ee', LEAF = '#5fbf6a', LEAF2 = '#3f9a4c', INK = '#1a1424';
 
-export function drawKelvin(cx, x, y, size, f, t = 0, talk = 0) {
-  const s = size / 400;                                 // the rig is designed at 400 px tall
+export function drawKelvin(cx, x, y, size, f, t = 0, talk = 0, boil = false) {
+  const s = size / 400;
+  if (boil) {                                           // hand-drawn 'boil': a tiny jitter that changes 12 times a second
+    const n = Math.floor(t * 12), r1 = Math.sin(n * 12.9898) * 43758.5453 % 1, r2 = Math.sin(n * 78.233) * 43758.5453 % 1;
+    cx.save(); cx.translate(x, y); cx.rotate(r1 * .014); cx.translate(-x + r2 * 2, -y);
+    drawKelvin(cx, x, y, size, f, t, talk, false); cx.restore(); return;
+  }                                 // the rig is designed at 400 px tall
   const breathe = Math.sin(t * 2.2) * .015, sq = f.squash + breathe;
   const shake = f.wobble * Math.sin(t * 38) * 2.2;
   cx.save(); cx.translate(x + shake * s, y); cx.scale(s * (1 + sq), s * (1 - sq));

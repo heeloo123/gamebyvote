@@ -1,0 +1,116 @@
+{
+ "title": "Kelvin Needs a Favour v2: appraisal",
+ "durationMs": 10000,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/call2.html?s=appraisal&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [
+  {
+   "id": "s0",
+   "html": "Bro… say the project was mine 🥺",
+   "top": 545
+  },
+  {
+   "id": "s1",
+   "html": "Need the A for my BTO loan 🏠",
+   "top": 545
+  }
+ ],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ],
+  [
+   300,
+   "show",
+   "s0"
+  ],
+  [
+   2200,
+   "hide",
+   "s0"
+  ],
+  [
+   2300,
+   "show",
+   "s1"
+  ],
+  [
+   4300,
+   "hide",
+   "s1"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.3,
+   "text": "Bro... tell Tan the project was mine.",
+   "voice": "bm_george",
+   "speed": 1.3
+  },
+  {
+   "t": 2.3,
+   "text": "I need the A for my BTO loan.",
+   "voice": "bm_george",
+   "speed": 1.25
+  },
+  {
+   "t": 8.5,
+   "text": "...bro?",
+   "voice": "bm_george",
+   "speed": 0.9
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.0,
+   "sound": "ring"
+  },
+  {
+   "t": 0.0,
+   "sound": "buzz"
+  },
+  {
+   "t": 4.4,
+   "sound": "ding"
+  },
+  {
+   "t": 4.7,
+   "sound": "heart"
+  },
+  {
+   "t": 5.4,
+   "sound": "heart"
+  },
+  {
+   "t": 6.15,
+   "sound": "tick"
+  },
+  {
+   "t": 6.7,
+   "sound": "tick"
+  },
+  {
+   "t": 7.25,
+   "sound": "tick"
+  },
+  {
+   "t": 7.8,
+   "sound": "freeze"
+  }
+ ]
+}

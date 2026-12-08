@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvin Needs a Favour v2 · Game By Vote</title>
+<!-- v2 of the "Kelvin Needs a Favour" scene (after round-1 data: ~330 views, 0 comments).
+     Changes from call.html: the question + both numbered options are on screen from 0 s (answer = type 1 or 2),
+     ~10 s long, opens on motion (Kelvin squashed against the lens + shake), a real SG place behind him, Kelvin
+     off-centre with a hand-drawn boil, optional "Part 2" recap card. call2.html?s=<story> (stories in calls2.js). -->
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14}
+  canvas{display:block;margin:auto}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { FACES, mixFace, drawKelvin } from './kelvin-rig.js';
+import { STORIES } from './calls2.js';
+const q = new URLSearchParams(location.search), ST = STORIES[q.get('s')] || Object.values(STORIES)[0];
+const W = 390, cv = document.getElementById('c'), cx = cv.getContext('2d');
+let H = 693, S = 1, D = 1;
+function resize() { D = Math.min(3, devicePixelRatio || 1); S = innerWidth / W; H = innerHeight / S;
+  cv.width = innerWidth * D; cv.height = innerHeight * D; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; }
+addEventListener('resize', resize); resize();
+let go = !q.has('wait'), t0 = null;
+addEventListener('message', e => { if (e.data && e.data.beat === 'go') go = true; });
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const SF = 'system-ui,-apple-system,"Segoe UI","Noto Color Emoji",sans-serif';
+const T = ST.times;          // recap (optional end of the Part-2 card), twist, pick (options grow + 3-2-1), freeze
+
+function faceAt(r) { const k = ST.faces; let i = 0; while (i + 1 < k.length && r >= k[i + 1][1]) i++;
+  const prev = FACES[k[Math.max(0, i - 1)][0]], cur = FACES[k[i][0]]; return mixFace(prev, cur, i ? ease((r - k[i][1]) / .22) : 1); }
+function talkAt(r) { for (const [a, b] of ST.talk) if (r >= a && r < b) return Math.abs(Math.sin(r * 17)) * .9; return 0; }
+function rrect(x, y, w, h, rad, fill, stroke, lw = 3) { cx.beginPath(); cx.roundRect(x, y, w, h, rad); if (fill) { cx.fillStyle = fill; cx.fill(); } if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw; cx.stroke(); } }
+function text(s, x, y, size, col, align = 'center', weight = 800) { cx.font = `${weight} ${size}px ${SF}`; cx.textAlign = align; cx.textBaseline = 'middle'; cx.fillStyle = col; cx.fillText(s, x, y); }
+function fit(s, maxW, size, weight = 800) { while (size > 12) { cx.font = `${weight} ${size}px ${SF}`; if (cx.measureText(s).width <= maxW) break; size--; } return size; }
+function wrap(s, maxW, size, weight = 600) { cx.font = `${weight} ${size}px ${SF}`; const out = []; let line = '';
+  for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; }
+
+// ---------- Singapore places behind Kelvin (simple flat shapes, read in under a second) ----------
+const PLACES = {
+  pantry(r) {      // office pantry: tiled wall, fridge, kettle, mugs, a 'wash your own cup' sign
+    cx.fillStyle = '#e9e4d6'; cx.fillRect(0, 0, W, H);
+    cx.strokeStyle = '#d6cfbd'; cx.lineWidth = 2; for (let y = 0; y < H * .62; y += 34) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+    for (let x = 0; x < W; x += 34) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H * .62); cx.stroke(); }
+    rrect(10, H * .12, 90, H * .5, 8, '#cfd6dc', '#5a6470'); cx.fillStyle = '#5a6470'; cx.fillRect(84, H * .2, 6, 50);       // fridge
+    cx.fillStyle = '#8a6a4a'; cx.fillRect(0, H * .62, W, 30); cx.fillStyle = '#6b4f35'; cx.fillRect(0, H * .62 + 30, W, H);  // counter
+    rrect(110, H * .26, 110, 48, 6, '#fff7c2', '#c9a400', 2); text('WASH YOUR', 165, H * .26 + 16, 12, '#6b5200'); text('OWN CUP 🙏', 165, H * .26 + 34, 12, '#6b5200');
+    cx.font = `38px ${SF}`; cx.textAlign = 'center'; cx.fillText('🫖', W - 60, H * .59); cx.fillText('☕', W - 110, H * .6);
+  },
+  hospital(r) {    // ward corridor: pale green wall, handrail, blue chairs, ward sign
+    cx.fillStyle = '#dbe9e1'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#b9d3c4'; cx.fillRect(0, H * .5, W, H);
+    cx.fillStyle = '#9db8a8'; cx.fillRect(0, H * .47, W, 10);                                                                  // handrail
+    rrect(16, H * .27, 150, 44, 8, '#1f5f9e'); text('🏥 WARD 7 · B2', 91, H * .27 + 23, 16, '#fff');
+    cx.fillStyle = '#d9443a'; cx.fillRect(W - 52, H * .24, 30, 10); cx.fillRect(W - 42, H * .24 - 10, 10, 30);   // red cross
+    rrect(W - 140, H * .5 - 40, 110, 34, 6, '#fff', '#9db8a8', 2); text('VISITING HOURS', W - 85, H * .5 - 23, 11, '#1f5f9e');
+    for (let i = 0; i < 4; i++) rrect(14 + i * 60, H * .6, 50, 40, 8, '#4a8fd1', '#2b5f91', 2);                               // waiting chairs
+    cx.fillStyle = '#f4f7f5'; cx.fillRect(W - 70, H * .18, 54, H * .3); cx.strokeStyle = '#9db8a8'; cx.lineWidth = 3; cx.strokeRect(W - 70, H * .18, 54, H * .3);  // door
+  },
+  hdb(r) {         // HDB corridor at night: railing, doors, potted plants, sky
+    cx.fillStyle = '#1c2742'; cx.fillRect(0, 0, W, H * .4); cx.fillStyle = '#f0ebdc'; cx.fillRect(0, H * .4, W, H);
+    cx.fillStyle = '#c7bfa8'; for (let x = 0; x < W; x += 22) cx.fillRect(x, H * .3, 6, H * .12); cx.fillRect(0, H * .3, W, 8);  // railing
+    cx.font = `40px ${SF}`; cx.textAlign = 'center'; cx.fillText('🪴', 40, H * .6); cx.fillText('👟', W - 40, H * .66);
+  },
+};
+
+function draw(r) {
+  cx.setTransform(D * S, 0, 0, D * S, 0, 0);
+  // camera: slams in at 0 s (Kelvin squashed on the lens), punches at the twist, settles for the pick
+  const slam = r < .5 ? (1 - ease(r / .5)) : 0, shake = (r < .5 ? 10 * slam : 0) + (r > T.twist && r < T.twist + .35 ? 7 : 0);
+  const zoom = 1 + .45 * slam + (r > T.twist ? .1 * ease((r - T.twist) / .2) : 0) - (r > T.pick ? .12 * ease((r - T.pick) / .3) : 0);
+  cx.save(); cx.translate(W / 2 + (Math.random() - .5) * shake, H * .45 + (Math.random() - .5) * shake); cx.scale(zoom, zoom); cx.translate(-W / 2, -H * .45);
+  PLACES[ST.place](r);
+  const kx = W * .58 + Math.sin(r * 1.7) * 6, ky = H * .56 + Math.sin(r * 2.3) * 5;
+  drawKelvin(cx, kx, ky, W * .8, faceAt(r), r, talkAt(r), true);
+  cx.restore();
+  // ---------- the question + both options, on screen from the very first frame ----------
+  const qy = 14; rrect(10, qy, W - 20, 98, 18, 'rgba(255,255,255,.96)', '#1a1424', 3);
+  const qs = fit(ST.question, W - 44, 22); text(ST.question, W / 2, qy + 28, qs, '#1a1424');
+  ST.options.forEach(([n, label, col], i) => { const x = 20 + i * ((W - 40) / 2), w = (W - 40) / 2 - 6;
+    rrect(x + 3, qy + 52, w, 38, 12, col); const fs = fit(`${n}  ${label}`, w - 16, 18); text(`${n}  ${label}`, x + 3 + w / 2, qy + 72, fs, '#fff'); });
+  // stake chip under the question
+  if (ST.stake) { const fs = fit(ST.stake, W - 60, 19); cx.font = `800 ${fs}px ${SF}`; const w = cx.measureText(ST.stake).width + 28;
+    rrect((W - w) / 2, qy + 106, w, 36, 18, '#ffcf5c', '#1a1424', 2); text(ST.stake, W / 2, qy + 125, fs, '#1a1424'); }
+  // ---------- the twist text ----------
+  if (r > T.twist) {
+    const k = ease((r - T.twist) / .3), lines = wrap(ST.twist.text, W - 80, 19), h = 54 + lines.length * 25, y = 160 - (1 - k) * 220;   // drops in under the stake chip, clear of the options
+    rrect(14, y, W - 28, h, 20, 'rgba(250,250,252,.98)', '#1a1424', 2);
+    text(ST.twist.icon || '💬', 40, y + 25, 22, '#000'); text(ST.twist.from, 62, y + 25, 16, '#1a1424', 'left'); text('now', W - 34, y + 25, 13, '#8a8296', 'right', 500);
+    lines.forEach((l, i) => text(l, 32, y + 54 + i * 25, 19, '#1a1424', 'left', 600));
+  }
+  // ---------- the pick: options grow at the bottom with a 3-2-1 ----------
+  if (r > T.pick) {
+    const k = ease((r - T.pick) / .3), base = H - 16 - (1 - k) * 240;
+    ST.options.forEach(([n, label, col, reply], i) => { const y = base - 150 + i * 76, sel = r > T.freeze ? -1 : (Math.sin((r - T.pick) * 3.2) > 0 ? 0 : 1);
+      rrect(16, y, W - 32, 68, 20, col, sel === i ? '#fff' : '#1a1424', sel === i ? 5 : 2);
+      text(n, 46, y + 35, 34, '#fff'); text(reply, 78, y + 36, fit(reply, W - 120, 20, 700), '#fff', 'left', 700); });
+    if (r < T.freeze) { const n = 3 - Math.floor((r - T.pick) / ((T.freeze - T.pick) / 3));
+      cx.beginPath(); cx.arc(W - 46, base - 176, 26, 0, 7); cx.fillStyle = '#ffcf5c'; cx.fill(); text(String(Math.max(1, n)), W - 46, base - 174, 30, '#1a1424'); }
+    else { const p = 1 + Math.sin(r * 6) * .03; cx.save(); cx.translate(W / 2, base - 182); cx.scale(p, p);
+      rrect(-150, -20, 300, 40, 20, '#ff3b6b', '#fff'); text('Comment 1 or 2 · tag that colleague 👀', 0, 1, fit('Comment 1 or 2 · tag that colleague 👀', 280, 16), '#fff'); cx.restore(); }
+  }
+  // ---------- Part 2 recap card (covers the first ~1.6 s) ----------
+  if (T.recap && r < T.recap) {
+    const a = r < T.recap - .25 ? 1 : (T.recap - r) / .25; cx.fillStyle = `rgba(12,9,20,${.94 * a})`; cx.fillRect(0, 0, W, H);
+    cx.globalAlpha = a; rrect(W / 2 - 48, H * .3, 96, 30, 15, '#ff3b6b'); text(`PART ${ST.part}`, W / 2, H * .3 + 16, 15, '#fff');
+    ST.recapLines.forEach((l, i) => text(l, W / 2, H * .42 + i * 46, fit(l, W - 40, 30), i ? '#ffcf5c' : '#fff'));
+    cx.globalAlpha = 1;
+  }
+}
+function frame(now) { if (go && t0 === null) t0 = now; draw(t0 === null ? 0 : (now - t0) / 1000); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+window.GBV = { story: ST };
+</script>
+</body>
+</html>

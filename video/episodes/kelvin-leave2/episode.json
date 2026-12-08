@@ -1,0 +1,116 @@
+{
+ "title": "Kelvin Needs a Favour v2: leave2",
+ "durationMs": 9000,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/call2.html?s=leave2&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [
+  {
+   "id": "s0",
+   "html": "Bro… my mum wants to meet you 🥺",
+   "top": 545
+  },
+  {
+   "id": "s1",
+   "html": "Just 10 minutes. Please.",
+   "top": 545
+  }
+ ],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ],
+  [
+   300,
+   "show",
+   "s0"
+  ],
+  [
+   1950,
+   "hide",
+   "s0"
+  ],
+  [
+   2000,
+   "show",
+   "s1"
+  ],
+  [
+   3700,
+   "hide",
+   "s1"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.3,
+   "text": "Bro... my mum wants to meet you.",
+   "voice": "bm_george",
+   "speed": 1.25
+  },
+  {
+   "t": 2.0,
+   "text": "Just ten minutes. Please.",
+   "voice": "bm_george",
+   "speed": 1.15
+  },
+  {
+   "t": 7.7,
+   "text": "...bro?",
+   "voice": "bm_george",
+   "speed": 0.9
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.0,
+   "sound": "ring"
+  },
+  {
+   "t": 0.0,
+   "sound": "buzz"
+  },
+  {
+   "t": 3.8,
+   "sound": "ding"
+  },
+  {
+   "t": 4.1,
+   "sound": "heart"
+  },
+  {
+   "t": 4.8,
+   "sound": "heart"
+  },
+  {
+   "t": 5.55,
+   "sound": "tick"
+  },
+  {
+   "t": 6.1,
+   "sound": "tick"
+  },
+  {
+   "t": 6.6,
+   "sound": "tick"
+  },
+  {
+   "t": 7.1,
+   "sound": "freeze"
+  }
+ ]
+}

@@ -59,6 +59,13 @@ const PLACES = {
     for (let i = 0; i < 4; i++) rrect(14 + i * 60, H * .6, 50, 40, 8, '#4a8fd1', '#2b5f91', 2);                               // waiting chairs
     cx.fillStyle = '#f4f7f5'; cx.fillRect(W - 70, H * .18, 54, H * .3); cx.strokeStyle = '#9db8a8'; cx.lineWidth = 3; cx.strokeRect(W - 70, H * .18, 54, H * .3);  // door
   },
+  hawker(r) {      // hawker centre: green tables, stools, stall signboards, tissue-packet chope
+    cx.fillStyle = '#f3ead2'; cx.fillRect(0, 0, W, H);
+    [['CHICKEN RICE', '#d9443a'], ['KOPI', '#2f6bb3'], ['LAKSA', '#e08a1e']].forEach(([n, c], i) => { rrect(8 + i * 128, H * .25, 120, 40, 6, c); text(n, 68 + i * 128, H * .25 + 21, 14, '#fff'); });
+    cx.fillStyle = '#c9bea0'; for (let x = 0; x < W; x += 60) cx.fillRect(x, H * .32, 6, H * .25);           // pillars
+    cx.fillStyle = '#4f9a63'; cx.beginPath(); cx.ellipse(W * .3, H * .72, 150, 40, 0, 0, 7); cx.fill();       // table
+    cx.font = `34px ${SF}`; cx.textAlign = 'center'; cx.fillText('🧻', W * .22, H * .71); cx.fillText('🍜', W * .4, H * .71);
+  },
   hdb(r) {         // HDB corridor at night: railing, doors, potted plants, sky
     cx.fillStyle = '#1c2742'; cx.fillRect(0, 0, W, H * .4); cx.fillStyle = '#f0ebdc'; cx.fillRect(0, H * .4, W, H);
     cx.fillStyle = '#c7bfa8'; for (let x = 0; x < W; x += 22) cx.fillRect(x, H * .3, 6, H * .12); cx.fillRect(0, H * .3, W, 8);  // railing
@@ -69,7 +76,7 @@ const PLACES = {
 function draw(r) {
   cx.setTransform(D * S, 0, 0, D * S, 0, 0);
   // camera: slams in at 0 s (Kelvin squashed on the lens), punches at the twist, settles for the pick
-  const slam = r < .5 ? (1 - ease(r / .5)) : 0, shake = (r < .5 ? 10 * slam : 0) + (r > T.twist && r < T.twist + .35 ? 7 : 0);
+  const slam = r < .5 ? (1 - ease(r / .5)) : 0, shake = (r < .5 ? 10 * slam : 0) + (r >= T.twist && r < T.twist + .35 ? 7 : 0);
   const zoom = 1 + .45 * slam + (r > T.twist ? .1 * ease((r - T.twist) / .2) : 0) - (r > T.pick ? .12 * ease((r - T.pick) / .3) : 0);
   cx.save(); cx.translate(W / 2 + (Math.random() - .5) * shake, H * .45 + (Math.random() - .5) * shake); cx.scale(zoom, zoom); cx.translate(-W / 2, -H * .45);
   PLACES[ST.place](r);
@@ -85,11 +92,15 @@ function draw(r) {
   if (ST.stake) { const fs = fit(ST.stake, W - 60, 19); cx.font = `800 ${fs}px ${SF}`; const w = cx.measureText(ST.stake).width + 28;
     rrect((W - w) / 2, qy + 106, w, 36, 18, '#ffcf5c', '#1a1424', 2); text(ST.stake, W / 2, qy + 125, fs, '#1a1424'); }
   // ---------- the twist text ----------
-  if (r > T.twist) {
-    const k = ease((r - T.twist) / .3), lines = wrap(ST.twist.text, W - 80, 19), h = 54 + lines.length * 25, y = 160 - (1 - k) * 220;   // drops in under the stake chip, clear of the options
+  if (r >= T.twist) {
+    const k = T.twist === 0 ? 1 : ease((r - T.twist) / .3), lines = wrap(ST.twist.text, W - 80, 19), h = 54 + lines.length * 25, y = 160 - (1 - k) * 220;   // drops in under the stake chip, clear of the options
+    // twist-first clips: the text slams in mid-screen at 0 s, then slides up to its slot under the stake chip
+    let big = 1; if (T.twist === 0) { const m = ease((r - .8) / .35); big = 1.06 - .06 * m; cx.save(); cx.translate(0, (H * .34 - 160) * (1 - m)); } else cx.save();
+    cx.translate(W / 2, y + h / 2); cx.scale(big, big); cx.translate(-W / 2, -(y + h / 2));
     rrect(14, y, W - 28, h, 20, 'rgba(250,250,252,.98)', '#1a1424', 2);
     text(ST.twist.icon || '💬', 40, y + 25, 22, '#000'); text(ST.twist.from, 62, y + 25, 16, '#1a1424', 'left'); text('now', W - 34, y + 25, 13, '#8a8296', 'right', 500);
     lines.forEach((l, i) => text(l, 32, y + 54 + i * 25, 19, '#1a1424', 'left', 600));
+    cx.restore();
   }
   // ---------- the pick: options grow at the bottom with a 3-2-1 ----------
   if (r > T.pick) {

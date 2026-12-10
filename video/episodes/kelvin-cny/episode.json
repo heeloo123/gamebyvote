@@ -1,0 +1,112 @@
+{
+ "title": "Kelvin Needs a Favour v2.1: cny",
+ "durationMs": 9600,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/call2.html?s=cny&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [
+  {
+   "id": "s0",
+   "html": "Bro… give me CNY eve leave? 🥺",
+   "top": 545
+  },
+  {
+   "id": "s1",
+   "html": "Haven't been home in 3 years.",
+   "top": 545
+  }
+ ],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ],
+  [
+   1000,
+   "show",
+   "s0"
+  ],
+  [
+   2800,
+   "hide",
+   "s0"
+  ],
+  [
+   2900,
+   "show",
+   "s1"
+  ],
+  [
+   4800,
+   "hide",
+   "s1"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 1.0,
+   "text": "Bro... give me your CNY eve leave?",
+   "voice": "bm_george",
+   "speed": 1.4
+  },
+  {
+   "t": 3.0,
+   "text": "I haven't been home in three years.",
+   "voice": "bm_george",
+   "speed": 1.3
+  },
+  {
+   "t": 7.5,
+   "text": "Type one or two. Please.",
+   "voice": "bm_george",
+   "speed": 1.0
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.0,
+   "sound": "ding"
+  },
+  {
+   "t": 0.0,
+   "sound": "buzz"
+  },
+  {
+   "t": 0.35,
+   "sound": "heart"
+  },
+  {
+   "t": 1.0,
+   "sound": "heart"
+  },
+  {
+   "t": 5.65,
+   "sound": "tick"
+  },
+  {
+   "t": 6.2,
+   "sound": "tick"
+  },
+  {
+   "t": 6.75,
+   "sound": "tick"
+  },
+  {
+   "t": 7.3,
+   "sound": "freeze"
+  }
+ ]
+}

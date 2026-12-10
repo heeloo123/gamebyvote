@@ -69,7 +69,12 @@ def freeze():
     t = _t(0.25); rng = np.random.default_rng(7)
     return (rng.uniform(-1, 1, len(t)) * np.exp(-t * 14) * 0.35 + np.sin(2 * np.pi * (900 - 2400 * t) * t) * np.exp(-t * 10) * 0.3).astype(np.float32)
 
-SOUNDS = {"beepclick": beepclick, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze}
+def bang():
+    """Door slam: low thump + a burst of noise."""
+    t = _t(0.45); rng = np.random.default_rng(3)
+    return (np.sin(2 * np.pi * 60 * t) * np.exp(-t * 9) * .9 + rng.uniform(-1, 1, len(t)) * np.exp(-t * 30) * .5).astype(np.float32)
+
+SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze}
 
 def main(name, seconds, out_path):
     ep = json.loads((VIDEO / "episodes" / name / "episode.json").read_text())

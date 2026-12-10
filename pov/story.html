@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvin story · Game By Vote</title>
+<!-- Story-first template (Qian, 11 Dec: "make a short story then choice"). A ~20 s film: a cut every ~2 s, warm-to-cold
+     grade at the twist, choice cards only in the last ~4 s. story.html?s=<id> loads ./stories/<id>.js, which exports
+     { duration, twistAt, shots: [{ t0, t1, draw(k, r, lt) }], cards, question }. Starts on 'go' with &wait=1. -->
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000}
+  canvas{display:block;margin:auto}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { FACES, mixFace, drawKelvin } from './kelvin-rig.js';
+const q = new URLSearchParams(location.search);
+const W = 390, cv = document.getElementById('c'), cx = cv.getContext('2d');
+let H = 693, S = 1, D = 1;
+function resize() { D = Math.min(3, devicePixelRatio || 1); S = innerWidth / W; H = innerHeight / S;
+  cv.width = innerWidth * D; cv.height = innerHeight * D; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; }
+addEventListener('resize', resize); resize();
+let go = !q.has('wait'), t0 = null;
+addEventListener('message', e => { if (e.data && e.data.beat === 'go') go = true; });
+const SF = 'system-ui,-apple-system,"Segoe UI","Noto Color Emoji",sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+
+// ---------- the kit that story files draw with ----------
+const kit = {
+  cx, FACES, mixFace, ease, SF, get W() { return W; }, get H() { return H; },
+  kelvin(x, y, size, face, r, opts = {}) { drawKelvin(cx, x, y, size, typeof face === 'string' ? FACES[face] : face, r, opts.talk || 0, true, opts.limbs || null); },
+  rect(x, y, w, h, col) { cx.fillStyle = col; cx.fillRect(x, y, w, h); },
+  rrect(x, y, w, h, rad, fill, stroke, lw = 3) { cx.beginPath(); cx.roundRect(x, y, w, h, rad); if (fill) { cx.fillStyle = fill; cx.fill(); } if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw; cx.stroke(); } },
+  text(s, x, y, size, col, align = 'center', weight = 800) { cx.font = `${weight} ${size}px ${SF}`; cx.textAlign = align; cx.textBaseline = 'middle'; cx.fillStyle = col; cx.fillText(s, x, y); },
+  emoji(e, x, y, size) { cx.font = `${size}px ${SF}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(e, x, y); },
+  // POV hand coming up from the bottom of frame (your hand). open: 0 = fist .. 1 = open palm
+  hand(x, y, s, open = 1, rot = 0, skin = '#f1c7a0') {
+    cx.save(); cx.translate(x, y); cx.rotate(rot); cx.scale(s, s); cx.strokeStyle = '#1a1424'; cx.lineWidth = 5; cx.fillStyle = skin;
+    cx.beginPath(); cx.roundRect(-55, 40, 110, 260, 40); cx.fill(); cx.stroke();                         // wrist/arm
+    cx.beginPath(); cx.ellipse(0, 20, 70, 62, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();               // palm
+    for (let i = 0; i < 4; i++) { const fx = -48 + i * 32, len = 30 + open * 40 - Math.abs(i - 1.5) * 6;
+      cx.beginPath(); cx.roundRect(fx - 13, -30 - len, 26, len + 20, 13); cx.fill(); cx.stroke(); }
+    cx.beginPath(); cx.roundRect(-96, -4, 50, 24, 12); cx.fill(); cx.stroke();                          // thumb
+    cx.restore();
+  },
+  // Kelvin's purple hand (no fingers, a mitten) for inserts
+  mitt(x, y, s, rot = 0) { cx.save(); cx.translate(x, y); cx.rotate(rot); cx.scale(s, s); cx.fillStyle = '#8f6bd8'; cx.strokeStyle = '#1a1424'; cx.lineWidth = 6;
+    cx.beginPath(); cx.roundRect(-30, 0, 60, 130, 28); cx.fill(); cx.stroke(); cx.beginPath(); cx.arc(0, 0, 48, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); },
+  usb(x, y, s, label = '', rot = 0) { cx.save(); cx.translate(x, y); cx.rotate(rot); cx.scale(s, s); cx.strokeStyle = '#1a1424'; cx.lineWidth = 4;
+    cx.fillStyle = '#c3cad1'; cx.beginPath(); cx.roundRect(-18, -70, 36, 34, 4); cx.fill(); cx.stroke();
+    cx.fillStyle = '#d9443a'; cx.beginPath(); cx.roundRect(-30, -40, 60, 120, 10); cx.fill(); cx.stroke();
+    if (label) { cx.fillStyle = '#fff'; cx.fillRect(-24, -10, 48, 64); cx.save(); cx.translate(0, 22); cx.rotate(-Math.PI / 2); cx.font = `900 13px ${SF}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#1a1424'; cx.fillText(label, 0, 0); cx.restore(); }
+    cx.restore(); },
+  silhouette(x, y, s, col = '#0b0812') { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.fillStyle = col;
+    cx.beginPath(); cx.arc(0, -150, 52, 0, Math.PI * 2); cx.fill(); cx.beginPath(); cx.roundRect(-85, -95, 170, 300, 60); cx.fill(); cx.restore(); },
+  phone(x, y, s, from, msg, lit = 1) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.fillStyle = '#1a1424'; cx.beginPath(); cx.roundRect(-110, -200, 220, 400, 28); cx.fill();
+    cx.fillStyle = lit ? '#24324a' : '#0b0812'; cx.beginPath(); cx.roundRect(-100, -188, 200, 376, 20); cx.fill();
+    kit.text('11:52', 0, -140, 40, '#fff', 'center', 300); if (msg) { kit.rrect(-92, -80, 184, 120, 16, 'rgba(250,250,252,.97)');
+      kit.text(from, -78, -58, 14, '#1a1424', 'left', 800); const words = msg.split(' '); let line = '', ly = -30; cx.font = `600 15px ${SF}`;
+      for (const w of words) { const tl = line ? line + ' ' + w : w; if (cx.measureText(tl).width > 160) { kit.text(line, -78, ly, 15, '#1a1424', 'left', 600); line = w; ly += 20; } else line = tl; }
+      kit.text(line, -78, ly, 15, '#1a1424', 'left', 600); }
+    cx.restore(); },
+  // big story caption: white text, black box, top third
+  caption(s, y = 90, size = 24) { cx.font = `900 ${size}px ${SF}`; const w = cx.measureText(s).width + 30; kit.rrect((W - w) / 2, y - size * .9, w, size * 1.8, 10, 'rgba(0,0,0,.78)'); kit.text(s, W / 2, y, size, '#fff', 'center', 900); },
+  // camera: push-in around a point, with optional shake
+  camera(zoom = 1, px = W / 2, py = H / 2, shake = 0) { cx.translate(px + (Math.random() - .5) * shake, py + (Math.random() - .5) * shake); cx.scale(zoom, zoom); cx.translate(-px, -py); },
+};
+
+const story = (await import(`./stories/${q.get('s') || 'usb'}.js`)).default;
+
+function grade(r) {     // warm amber until the twist, then a hard cut to cold blue + vignette
+  const cold = r >= story.twistAt;
+  cx.save(); cx.globalCompositeOperation = 'soft-light'; cx.fillStyle = cold ? 'rgba(40,90,200,.55)' : 'rgba(255,170,60,.45)'; cx.fillRect(0, 0, W, H); cx.restore();
+  const g = cx.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, H * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, cold ? 'rgba(0,0,10,.7)' : 'rgba(20,5,0,.45)');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  if (cold && r < story.twistAt + .12) { cx.fillStyle = 'rgba(255,255,255,.7)'; cx.fillRect(0, 0, W, H); }   // flash on the hit
+}
+function cards(r) {      // choice cards + 3-2-1, only at the end
+  const c = story.cards; if (r < c.at) return;
+  const k = ease((r - c.at) / .35);
+  c.options.forEach(([word, risk, col], i) => { const x = i ? W / 2 + 6 : 14, w = W / 2 - 20, y = H * .62 + (1 - k) * 300 + (i ? 14 : 0);
+    const sel = r > c.freeze ? -1 : (Math.sin((r - c.at) * 3.5) > 0 ? 0 : 1);
+    kit.rrect(x, y, w, 132, 22, col, sel === i ? '#fff' : '#1a1424', sel === i ? 6 : 3);
+    cx.font = `900 30px ${SF}`; const fs = Math.min(36, Math.floor(30 * (w - 20) / cx.measureText(word).width)); kit.text(word, x + w / 2, y + (risk ? 48 : 66), fs, '#fff', 'center', 900);
+    cx.font = `700 14px ${SF}`; const words = risk.split(' '); let line = '', ly = y + 88;
+    for (const wd of words) { const tl = line ? line + ' ' + wd : wd; if (cx.measureText(tl).width > w - 20) { kit.text(line, x + w / 2, ly, 14, 'rgba(255,255,255,.92)', 'center', 700); line = wd; ly += 18; } else line = tl; }
+    kit.text(line, x + w / 2, ly, 14, 'rgba(255,255,255,.92)', 'center', 700);
+  });
+  if (r < c.freeze) { const n = 3 - Math.floor((r - c.at) / ((c.freeze - c.at) / 3)); cx.beginPath(); cx.arc(W / 2, H * .57, 30, 0, 7); cx.fillStyle = '#ffcf5c'; cx.fill(); kit.text(String(Math.max(1, n)), W / 2, H * .575, 34, '#1a1424'); }
+  else kit.caption(story.question, H * .56, 22);
+}
+
+function draw(r) {
+  cx.setTransform(D * S, 0, 0, D * S, 0, 0); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+  const shot = story.shots.find(s => r >= s.t0 && r < s.t1) || story.shots[story.shots.length - 1];
+  const lt = r - shot.t0, k = Math.min(1, lt / (shot.t1 - shot.t0));
+  cx.save(); shot.draw(kit, r, lt, k); cx.restore();
+  grade(r);
+  if (shot.overlay) { cx.save(); shot.overlay(kit, r, lt, k); cx.restore(); }   // text drawn after the grade stays crisp
+  cards(r);
+}
+function frame(now) { if (go && t0 === null) t0 = now; draw(t0 === null ? 0 : (now - t0) / 1000); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+window.GBV = { story };
+</script>
+</body>
+</html>

@@ -17,22 +17,38 @@ export function mixFace(a, b, k) {
 }
 const PURPLE = '#8f6bd8', DARK = '#5b3f9e', BELLY = '#c4b0ee', LEAF = '#5fbf6a', LEAF2 = '#3f9a4c', INK = '#1a1424';
 
-export function drawKelvin(cx, x, y, size, f, t = 0, talk = 0, boil = false) {
+// limbs: optional { arms: 'down'|'beg'|'up'|'wave'|'phone'|'point', legs: true } — stubby limbs for the story template
+export function drawKelvin(cx, x, y, size, f, t = 0, talk = 0, boil = false, limbs = null) {
   const s = size / 400;
   if (boil) {                                           // hand-drawn 'boil': a tiny jitter that changes 12 times a second
     const n = Math.floor(t * 12), r1 = Math.sin(n * 12.9898) * 43758.5453 % 1, r2 = Math.sin(n * 78.233) * 43758.5453 % 1;
     cx.save(); cx.translate(x, y); cx.rotate(r1 * .014); cx.translate(-x + r2 * 2, -y);
-    drawKelvin(cx, x, y, size, f, t, talk, false); cx.restore(); return;
+    drawKelvin(cx, x, y, size, f, t, talk, false, limbs); cx.restore(); return;
   }                                 // the rig is designed at 400 px tall
   const breathe = Math.sin(t * 2.2) * .015, sq = f.squash + breathe;
   const shake = f.wobble * Math.sin(t * 38) * 2.2;
   cx.save(); cx.translate(x + shake * s, y); cx.scale(s * (1 + sq), s * (1 - sq));
   cx.lineJoin = 'round'; cx.lineCap = 'round';
+  // legs and arms go behind/around the body (drawn first so the body overlaps their roots)
+  const LIMB = (x1, y1, x2, y2, x3, y3) => { cx.strokeStyle = INK; cx.lineWidth = 34; cx.beginPath(); cx.moveTo(x1, y1); cx.quadraticCurveTo(x2, y2, x3, y3); cx.stroke();
+    cx.strokeStyle = PURPLE; cx.lineWidth = 22; cx.stroke(); cx.fillStyle = PURPLE; cx.strokeStyle = INK; cx.lineWidth = 7; cx.beginPath(); cx.arc(x3, y3, 22, 0, Math.PI * 2); cx.fill(); cx.stroke(); };
+  if (limbs && limbs.legs) { const step = Math.sin(t * 9) * (limbs.walk ? 14 : 0); for (const d of [-1, 1]) LIMB(d * 60, 160, d * 66, 210, d * 70 + step * d, 238); }
+  const armPose = limbs && limbs.arms, wig = Math.sin(t * 7) * 6;
+  const ARMS = { down: [[150, 60, 175, 140, 160, 190]], beg: [[140, 40, 120, 130, 40, 150]], up: [[150, -20, 200, -90, 190, -170]],
+    wave: [[150, -10, 210, -60, 205 + wig, -140]], phone: [[140, 40, 150, 110, 90, 120]], point: [[150, 10, 220, 30, 260, 20]] };
+  if (armPose) { const a = ARMS[armPose] || ARMS.down;
+    for (const d of [-1, 1]) { const [x1, y1, x2, y2, x3, y3] = (armPose === 'point' || armPose === 'wave') && d < 0 ? ARMS.down[0] : a[0];
+      LIMB(d * x1, y1, d * x2, y2 + (armPose === 'beg' ? wig : 0), d * x3, y3 + (armPose === 'beg' ? wig : 0)); } }
   // body: a round squash-and-stretch blob
   cx.fillStyle = PURPLE; cx.strokeStyle = INK; cx.lineWidth = 9;
   cx.beginPath(); cx.ellipse(0, 20, 170, 175, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
   cx.fillStyle = DARK; cx.beginPath(); cx.ellipse(0, 20, 170, 175, 0, .15 * Math.PI, .85 * Math.PI); cx.ellipse(0, 10, 150, 150, 0, .85 * Math.PI, .15 * Math.PI, true); cx.fill();
   cx.fillStyle = BELLY; cx.beginPath(); cx.ellipse(0, 158, 58, 26, 0, 0, Math.PI * 2); cx.fill();
+  if (armPose === 'beg' || armPose === 'phone') {   // clasped hands / phone in front of the belly
+    cx.fillStyle = PURPLE; cx.strokeStyle = INK; cx.lineWidth = 7;
+    for (const d of [-1, 1]) { cx.beginPath(); cx.arc(d * (armPose === 'beg' ? 26 : 70), 150 + (armPose === 'beg' ? wig : 0), 24, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
+    if (armPose === 'phone') { cx.fillStyle = '#2b2238'; cx.beginPath(); cx.roundRect(-40, 90, 80, 120, 12); cx.fill(); cx.stroke(); cx.fillStyle = '#9fdcff'; cx.fillRect(-30, 102, 60, 90); }
+  }
   // sprout
   cx.save(); cx.translate(0, -150); cx.rotate(Math.sin(t * 3) * .12 + f.wobble * Math.sin(t * 20) * .1);
   cx.strokeStyle = INK; cx.lineWidth = 9; cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(-6, -28, 4, -48); cx.stroke();

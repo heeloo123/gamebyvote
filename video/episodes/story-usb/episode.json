@@ -1,0 +1,111 @@
+{
+ "title": "Story test: THE USB",
+ "durationMs": 19200,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/story.html?s=usb&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.1,
+   "text": "Eleven forty-seven. You're the last one in the office.",
+   "speed": 1.25
+  },
+  {
+   "t": 3.6,
+   "text": "Bro. Hide this. Don't ask.",
+   "voice": "bm_george",
+   "speed": 1.15
+  },
+  {
+   "t": 7.4,
+   "text": "He'll delete it. Please, bro.",
+   "voice": "bm_george",
+   "speed": 1.05
+  },
+  {
+   "t": 10.8,
+   "text": "Don't tell him I'm here.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "t": 14.8,
+   "text": "Hide it, or give it to Tan?",
+   "speed": 1.15
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.2,
+   "sound": "heart"
+  },
+  {
+   "t": 0.95,
+   "sound": "heart"
+  },
+  {
+   "t": 1.6,
+   "sound": "bang"
+  },
+  {
+   "t": 5.5,
+   "sound": "heart"
+  },
+  {
+   "t": 6.3,
+   "sound": "heart"
+  },
+  {
+   "t": 9.25,
+   "sound": "ding"
+  },
+  {
+   "t": 9.9,
+   "sound": "heart"
+  },
+  {
+   "t": 12.4,
+   "sound": "freeze"
+  },
+  {
+   "t": 12.5,
+   "sound": "buzz"
+  },
+  {
+   "t": 14.65,
+   "sound": "tick"
+  },
+  {
+   "t": 15.6,
+   "sound": "tick"
+  },
+  {
+   "t": 16.5,
+   "sound": "tick"
+  },
+  {
+   "t": 17.4,
+   "sound": "bang"
+  }
+ ]
+}

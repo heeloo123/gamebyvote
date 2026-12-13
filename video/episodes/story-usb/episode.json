@@ -26,9 +26,9 @@
  "taps": [],
  "voice": [
   {
-   "t": 0.1,
-   "text": "Eleven forty-seven. You're the last one in the office.",
-   "speed": 1.25
+   "t": 1.85,
+   "text": "Eleven forty-seven. Last one in the office.",
+   "speed": 1.35
   },
   {
    "t": 3.6,
@@ -56,15 +56,7 @@
  ],
  "sfx": [
   {
-   "t": 0.2,
-   "sound": "heart"
-  },
-  {
-   "t": 0.95,
-   "sound": "heart"
-  },
-  {
-   "t": 1.6,
+   "t": 0.0,
    "sound": "bang"
   },
   {
@@ -106,6 +98,14 @@
   {
    "t": 17.4,
    "sound": "bang"
+  },
+  {
+   "t": 1.9,
+   "sound": "heart"
+  },
+  {
+   "t": 2.6,
+   "sound": "heart"
   }
  ]
 }

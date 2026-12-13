@@ -12,11 +12,11 @@ export default {
   question: 'HIDE or GIVE? Type it 👇',
   cards: { at: 14.6, freeze: 17.4, options: [['HIDE it', '', '#2f6bb3'], ['GIVE to Tan', '', '#d9443a']] },
   shots: [
-    { t0: 0, t1: 1.6, draw(k, r, lt) {           // 1. cold open: the USB in your palm, label readable
+    { t0: 1.8, t1: 3.4, draw(k, r, lt) {         // 2. the USB in your palm, label readable
         const { W, H } = k; k.rect(0, 0, W, H, '#2a2236'); k.camera(1 + lt * .08, W / 2, H * .5);
         k.hand(W * .55, H * .66, 1.3, 1, 0); k.usb(W * .52, H * .46, 1.75, "TAN'S FAKE CLAIMS", -.08);
       }, overlay(k) { k.caption('11:47pm. You’re last in the office.', 80, 21); } },
-    { t0: 1.6, t1: 3.4, draw(k, r, lt) {         // 2. wide: the door BANGS open, Kelvin rushes in
+    { t0: 0, t1: 1.8, draw(k, r, lt) {           // 1. cold open (Chilli, 13 Dec): the door BANGS open, Kelvin's panicked face at 0 s
         const { cx, W, H } = k; k.camera(1 + lt * .12, W / 2, H * .5, lt < .3 ? 14 : 0); office(k, r);
         const open = Math.min(1, lt / .2); k.rect(W * .3, H * .2, W * .4, H * .38, '#3a3550'); k.rect(W * .3, H * .2, W * .4 * (1 - open * .85), H * .38, 'rgba(160,190,220,.35)');
         k.kelvin(W / 2, H * .5 + Math.abs(Math.sin(lt * 14)) * -8, 150 + lt * 60, 'panic', r, { limbs: { arms: 'up', legs: true, walk: true } });

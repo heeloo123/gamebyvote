@@ -8,7 +8,8 @@
      hook text → montage of real past clips with their real view counts → real stats → the AI team's group chat
      (paraphrased from the agents' real reports) → what's next. meta.html?s=<episode>, episodes below.
      Starts on load, or on postMessage({beat:'go'}) with &wait=1. Every number shown must be real. -->
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;margin:auto}</style>
+<style>@font-face{font-family:Fredoka;font-weight:600;src:url(./assets/fonts/fredoka-latin-600-normal.woff2)}@font-face{font-family:Fredoka;font-weight:700 900;src:url(./assets/fonts/fredoka-latin-700-normal.woff2)}@font-face{font-family:P;src:url(./assets/fonts/press-start-2p.woff2)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;margin:auto}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -27,23 +28,32 @@ const EPISODES = {
     times: { hook: 0, montage: 1.6, stats: 5.2, chat: 7.4, end: 13.6, done: 16.5 },
   },
 };
-const ep = EPISODES[new URLSearchParams(location.search).get('s')] || EPISODES.ep1, T = ep.times;
+const qs = new URLSearchParams(location.search), ep = EPISODES[qs.get('s')] || EPISODES.ep1, T = ep.times;
+// Visual themes we rotate between episodes to see which style performs best (Qian, 16 Dec). ?theme= overrides ep.theme.
+const THEMES = {
+  dark:  { bg: '#0b0b10', box: '#ffffff', boxFg: '#000', accent: '#e8243c', sub: '#9aa', font: 'system-ui,-apple-system,"Segoe UI","Noto Color Emoji",sans-serif', chatBg: '#efeae2', chatTop: '#1f2c34' },
+  notes: { bg: '#fdf6c9', box: '#fdf6c9', boxFg: '#3a2f00', accent: '#e0a800', sub: '#8a7a3a', font: 'Fredoka,"Noto Color Emoji",sans-serif', chatBg: '#fffbe0', chatTop: '#e0a800', lines: true },
+  pixel: { bg: '#1a1033', box: '#ffcf5c', boxFg: '#1a1033', accent: '#ff3b6b', sub: '#c9b8e8', font: 'P,monospace', chatBg: '#2b1d3a', chatTop: '#ff3b6b', scan: true, small: .5 },
+  pop:   { bg: '#ff7ab6', box: '#fff35c', boxFg: '#111', accent: '#3b5bff', sub: '#fff', font: 'Fredoka,"Noto Color Emoji",sans-serif', chatBg: '#9fe8ff', chatTop: '#3b5bff', tilt: true },
+};
+const TH = THEMES[qs.get('theme') || ep.theme || 'dark'];
 const W = 390, cv = document.getElementById('c'), cx = cv.getContext('2d');
 let H = 693, S = 1, D = 1;
 function resize() { D = Math.min(3, devicePixelRatio || 1); S = innerWidth / W; H = innerHeight / S; cv.width = innerWidth * D; cv.height = innerHeight * D; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; }
 addEventListener('resize', resize); resize();
-const SF = 'system-ui,-apple-system,"Segoe UI","Noto Color Emoji",sans-serif';
+const SF = TH.font;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
 const imgs = {}; for (const [n] of ep.montage) { const i = new Image(); i.src = `./assets/meta/${n}.jpg`; imgs[n] = i; }
 let go = !location.search.includes('wait'), t0 = null;
 addEventListener('message', e => { if (e.data && e.data.beat === 'go') go = true; });
-function text(s, x, y, size, col, align = 'center', weight = 900) { cx.font = `${weight} ${size}px ${SF}`; cx.textAlign = align; cx.textBaseline = 'middle'; cx.fillStyle = col; cx.fillText(s, x, y); }
-function boxText(s, x, y, size, fg = '#000', bg = '#fff') { cx.font = `900 ${size}px ${SF}`; const w = cx.measureText(s).width + 24; cx.fillStyle = bg; cx.beginPath(); cx.roundRect(x - w / 2, y - size * .8, w, size * 1.6, 8); cx.fill(); text(s, x, y, size, fg); }
+function text(s, x, y, size, col, align = 'center', weight = 900) { size = Math.round(size * (TH.small || 1)); cx.font = `${weight} ${size}px ${SF}`; cx.textAlign = align; cx.textBaseline = 'middle'; cx.fillStyle = col; cx.fillText(s, x, y); }
+function boxText(s, x, y, size, fg = TH.boxFg, bg = TH.box) { const sz = Math.round(size * (TH.small || 1)); cx.font = `900 ${sz}px ${SF}`; const w = cx.measureText(s).width + 24; if (TH.tilt) { cx.save(); cx.translate(x, y); cx.rotate(Math.sin(x + y) * .04); cx.translate(-x, -y); } cx.fillStyle = bg; cx.beginPath(); cx.roundRect(x - w / 2, y - sz * .9, w, sz * 1.8, TH.small ? 0 : 8); cx.fill(); if (TH.small || TH.tilt) { cx.strokeStyle = TH.boxFg; cx.lineWidth = 3; cx.stroke(); } text(s, x, y, size, fg); if (TH.tilt) cx.restore(); }
 function rrect(x, y, w, h, r, fill) { cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fillStyle = fill; cx.fill(); }
-function wrap(s, maxW, size) { cx.font = `600 ${size}px ${SF}`; const out = []; let line = ''; for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; }
+function wrap(s, maxW, size) { cx.font = `600 ${Math.round(size * (TH.small || 1))}px ${SF}`; const out = []; let line = ''; for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; }
 
 function draw(r) {
-  cx.setTransform(D * S, 0, 0, D * S, 0, 0); cx.fillStyle = '#0b0b10'; cx.fillRect(0, 0, W, H);
+  cx.setTransform(D * S, 0, 0, D * S, 0, 0); cx.fillStyle = TH.bg; cx.fillRect(0, 0, W, H);
+  if (TH.lines) { cx.strokeStyle = 'rgba(160,140,60,.25)'; cx.lineWidth = 1; for (let y = 40; y < H; y += 32) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); } }
   // 1. hook: big white-on-black text, typed in, with the first clip flashing behind it
   if (r < T.montage) {
     const im = imgs[ep.montage[0][0]]; if (im.complete) { cx.globalAlpha = .35; cx.drawImage(im, 0, (H - W * im.height / im.width) / 2, W, W * im.height / im.width); cx.globalAlpha = 1; }
@@ -54,19 +64,19 @@ function draw(r) {
     const per = (T.stats - T.montage) / ep.montage.length, i = Math.min(ep.montage.length - 1, Math.floor((r - T.montage) / per)), lt = (r - T.montage - i * per) / per;
     const [n, v] = ep.montage[i], im = imgs[n];
     if (im.complete) { const z = 1.05 + lt * .08, h = W * im.height / im.width * z; cx.drawImage(im, (W - W * z) / 2, (H - h) / 2, W * z, h); }
-    cx.save(); cx.translate(W / 2, H * .78); cx.rotate(-.08); const s = 1 + (1 - ease(lt / .25)) * .6; cx.scale(s, s); boxText(`👁 ${v}`, 0, 0, 34, '#fff', '#e8243c'); cx.restore();
+    cx.save(); cx.translate(W / 2, H * .78); cx.rotate(-.08); const s = 1 + (1 - ease(lt / .25)) * .6; cx.scale(s, s); boxText(`👁 ${v}`, 0, 0, 34, '#fff', TH.accent); cx.restore();
     text(`post ${i + 1}`, 18, 40, 16, '#fff', 'left', 800);
   }
   // 3. stats card
   else if (r < T.chat) {
-    const lt = r - T.stats; text('After 10 days:', W / 2, H * .22, 24, '#9aa', 'center', 700);
+    const lt = r - T.stats; text(ep.statsTitle || 'After 10 days:', W / 2, H * .22, 24, TH.sub, 'center', 700);
     ep.stats.forEach(([k, v], i) => { const a = ease((lt - i * .35) / .25); if (a <= 0) return; cx.save(); cx.globalAlpha = a; const y = H * .36 + i * 92;
-      text(k, W / 2, y, 22, '#ccd', 'center', 700); text(v, W / 2, y + 40, 46, i < 2 ? '#ff4d5e' : '#fff'); cx.restore(); });
+      text(k, W / 2, y, 22, TH.sub, 'center', 700); text(v, W / 2, y + 40, 46, i < 2 ? TH.accent : (TH.lines ? '#3a2f00' : '#fff')); cx.restore(); });
   }
   // 4. the AI team's group chat (what they actually said in the review)
   else if (r < T.end) {
-    const lt = r - T.chat; rrect(0, 0, W, H, 0, '#efeae2');
-    rrect(0, 0, W, 76, 0, '#1f2c34'); text('🤖', 34, 44, 28, '#fff'); text('AI Marketing Team', 64, 36, 18, '#fff', 'left', 800); text('Kaya, Boba, Pandan, Chilli', 64, 58, 13, '#9fb', 'left', 500);
+    const lt = r - T.chat; rrect(0, 0, W, H, 0, TH.chatBg);
+    rrect(0, 0, W, 76, 0, TH.chatTop); text('🤖', 34, 44, 28, '#fff'); text('AI Marketing Team', 64, 36, 18, '#fff', 'left', 800); text('Kaya, Boba, Pandan, Chilli', 64, 58, 13, '#9fb', 'left', 500);
     let y = 130; const per = (T.end - T.chat - .6) / ep.chat.length;
     ep.chat.forEach(([ic, who, msg], i) => { const at = i * per; if (lt < at) return; const k = ease((lt - at) / .2);
       const lines = wrap(msg, 255, 23), h = 40 + lines.length * 30; cx.save(); cx.globalAlpha = k; cx.translate(0, (1 - k) * 20);
@@ -78,12 +88,13 @@ function draw(r) {
   else {
     const lt = r - T.end;
     ep.end.forEach((l, i) => { const k = ease((lt - i * .3) / .25); if (k > 0) { cx.save(); cx.globalAlpha = k; boxText(l, W / 2, H * .36 + i * 54, 30); cx.restore(); } });
-    const k = ease((lt - 1) / .3); if (k > 0) { cx.save(); cx.globalAlpha = k; const p = 1 + Math.sin(lt * 6) * .03; cx.translate(W / 2, H * .62); cx.scale(p, p); boxText(ep.cta, 0, 0, 20, '#fff', '#e8243c'); cx.restore(); }
+    const k = ease((lt - 1) / .3); if (k > 0) { cx.save(); cx.globalAlpha = k; const p = 1 + Math.sin(lt * 6) * .03; cx.translate(W / 2, H * .62); cx.scale(p, p); boxText(ep.cta, 0, 0, 20, '#fff', TH.accent); cx.restore(); }
     const k2 = ease((lt - 1.6) / .3); if (k2 > 0 && ep.cta2) { cx.save(); cx.globalAlpha = k2; boxText(ep.cta2, W / 2, H * .72, 22); cx.restore(); }
   }
 }
-function frame(now) { if (go && t0 === null) t0 = now; draw(t0 === null ? 0 : (now - t0) / 1000); requestAnimationFrame(frame); }
-requestAnimationFrame(frame);
+function overlay() { if (TH.scan) { cx.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 4) cx.fillRect(0, y, W, 2); } }
+function frame(now) { if (go && t0 === null) t0 = now; draw(t0 === null ? 0 : (now - t0) / 1000); overlay(); requestAnimationFrame(frame); }
+(async () => { try { await Promise.all([document.fonts.load('700 20px Fredoka'), document.fonts.load('600 20px Fredoka'), document.fonts.load('10px P')]); } catch (e) {} requestAnimationFrame(frame); })();
 </script>
 </body>
 </html>

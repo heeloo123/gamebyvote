@@ -7,7 +7,8 @@ cd "$(dirname "$0")"
 EP="${1:?usage: ./make_reel.sh <episode>}"
 python3 record.py "$EP"
 DUR=$(cat out/duration.txt)
-python3 music.py "$DUR" out/music.wav
+MSTYLE=$(python3 -c "import json;print(json.load(open('episodes/$EP/episode.json')).get('musicStyle','chiptune'))")
+python3 music.py "$DUR" out/music.wav "$MSTYLE"
 mkdir -p ../reels
 if grep -q '"voice"\|"sfx"' "episodes/$EP/episode.json"; then
   # voiceover + sound effects over the music; the music ducks under the voice

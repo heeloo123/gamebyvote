@@ -27,6 +27,20 @@ const EPISODES = {
     end: ['Day 11. They want', 'one more try.'], cta: 'Can 4 AIs get me ONE follower? 👀', cta2: 'Tell them what to try 👇',
     times: { hook: 0, montage: 1.6, stats: 5.2, chat: 7.4, end: 13.6, done: 16.5 },
   },
+  ep2: {
+    theme: 'notes', hookImg: 'kelvin-crash', hookY: .8, hookZoom: 1.9, hookFocus: .64, hookBar: 'I let 4 AIs run my TikTok · ep 2', ctaSize: 28,
+    hook: ['Episode 1 got', '82 views. 💀'],
+    montage: [['kelvin-crash', '381 · our best'], ['ai-ep1', '82 · ep 1']],
+    statsTitle: 'Ep 1, after 24 hours:', stats: [['TikTok views', '82'], ['Comments', '0'], ['IG viewers who swiped away', '56%']],
+    chat: [
+      ['📈', 'Boba', 'Half of them swiped in 4 seconds. Ep 1 opened on plain text.'],
+      ['🎮', 'Kaya', 'So today we open on a face.'],
+      ['🎨', 'Pandan', 'Kelvin\'s face. It\'s the only one we have 😅'],
+      ['😈', 'Chilli', 'And ask ONE easy question.'],
+    ],
+    end: ['Kelvin needs', 'a new job.'], cta: 'Give him one in 1 word 👇', cta2: 'The AIs make the top answer',
+    times: { hook: 0, montage: 1.8, stats: 3.4, chat: 5.8, end: 13.2, done: 16.5 },
+  },
 };
 const qs = new URLSearchParams(location.search), ep = EPISODES[qs.get('s')] || EPISODES.ep1, T = ep.times;
 // Visual themes we rotate between episodes to see which style performs best (Qian, 16 Dec). ?theme= overrides ep.theme.
@@ -43,7 +57,7 @@ function resize() { D = Math.min(3, devicePixelRatio || 1); S = innerWidth / W; 
 addEventListener('resize', resize); resize();
 const SF = TH.font;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
-const imgs = {}; for (const [n] of ep.montage) { const i = new Image(); i.src = `./assets/meta/${n}.jpg`; imgs[n] = i; }
+const imgs = {}; for (const n of [...ep.montage.map(m => m[0]), ep.hookImg].filter(Boolean)) { const i = new Image(); i.src = `./assets/meta/${n}.jpg`; imgs[n] = i; }
 let go = !location.search.includes('wait'), t0 = null;
 addEventListener('message', e => { if (e.data && e.data.beat === 'go') go = true; });
 function text(s, x, y, size, col, align = 'center', weight = 900) { size = Math.round(size * (TH.small || 1)); cx.font = `${weight} ${size}px ${SF}`; cx.textAlign = align; cx.textBaseline = 'middle'; cx.fillStyle = col; cx.fillText(s, x, y); }
@@ -56,8 +70,10 @@ function draw(r) {
   if (TH.lines) { cx.strokeStyle = 'rgba(160,140,60,.25)'; cx.lineWidth = 1; for (let y = 40; y < H; y += 32) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); } }
   // 1. hook: big white-on-black text, typed in, with the first clip flashing behind it
   if (r < T.montage) {
-    const im = imgs[ep.montage[0][0]]; if (im.complete) { cx.globalAlpha = .35; cx.drawImage(im, 0, (H - W * im.height / im.width) / 2, W, W * im.height / im.width); cx.globalAlpha = 1; }
-    ep.hook.forEach((l, i) => { const k = 1; if (k > 0) { cx.save(); cx.globalAlpha = k; boxText(l, W / 2, H * .42 + i * 54, 30); cx.restore(); } });
+    // ep.hookImg: open on a full-bright face (faces held viewers best on IG); otherwise the first clip dimmed behind the text
+    const im = imgs[ep.hookImg || ep.montage[0][0]]; if (im.complete) { const z = ep.hookImg ? (ep.hookZoom || 1.25) + r * .05 : 1, h = W * im.height / im.width * z, fy = ep.hookImg ? H / 2 - h * (ep.hookFocus || .5) : (H - h) / 2; cx.globalAlpha = ep.hookImg ? 1 : .35; cx.drawImage(im, (W - W * z) / 2, fy, W * z, h); cx.globalAlpha = 1; }
+    if (ep.hookImg && ep.hookBar) { rrect(0, 0, W, 104, 0, '#111'); text(ep.hookBar, W / 2, 70, 20, '#fff', 'center', 800); }
+    ep.hook.forEach((l, i) => { if (ep.hookImg) boxText(l, W / 2, H * (ep.hookY || .42) + i * 54, 32, '#fff', '#111'); else boxText(l, W / 2, H * (ep.hookY || .42) + i * 54, 30); });
   }
   // 2. montage: real clips, 0.6 s each, with their real view counts stamped on
   else if (r < T.stats) {
@@ -88,7 +104,7 @@ function draw(r) {
   else {
     const lt = r - T.end;
     ep.end.forEach((l, i) => { const k = ease((lt - i * .3) / .25); if (k > 0) { cx.save(); cx.globalAlpha = k; boxText(l, W / 2, H * .36 + i * 54, 30); cx.restore(); } });
-    const k = ease((lt - 1) / .3); if (k > 0) { cx.save(); cx.globalAlpha = k; const p = 1 + Math.sin(lt * 6) * .03; cx.translate(W / 2, H * .62); cx.scale(p, p); boxText(ep.cta, 0, 0, 20, '#fff', TH.accent); cx.restore(); }
+    const k = ease((lt - 1) / .3); if (k > 0) { cx.save(); cx.globalAlpha = k; const p = 1 + Math.sin(lt * 6) * .03; cx.translate(W / 2, H * .62); cx.scale(p, p); boxText(ep.cta, 0, 0, ep.ctaSize || 20, '#fff', TH.accent); cx.restore(); }
     const k2 = ease((lt - 1.6) / .3); if (k2 > 0 && ep.cta2) { cx.save(); cx.globalAlpha = k2; boxText(ep.cta2, W / 2, H * .72, 22); cx.restore(); }
   }
 }

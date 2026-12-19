@@ -1,0 +1,79 @@
+{
+ "title": "I let 4 AIs run my TikTok \u00b7 Ep 2",
+ "durationMs": 16500,
+ "storyTag": "@gamebyvote",
+ "music": true,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/meta.html?s=ep2&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ]
+ ],
+ "taps": [],
+ "voice": [],
+ "sfx": [
+  {
+   "t": 0.0,
+   "sound": "bang"
+  },
+  {
+   "t": 1.8,
+   "sound": "tick"
+  },
+  {
+   "t": 2.6,
+   "sound": "tick"
+  },
+  {
+   "t": 3.4,
+   "sound": "freeze"
+  },
+  {
+   "t": 3.8,
+   "sound": "heart"
+  },
+  {
+   "t": 4.15,
+   "sound": "heart"
+  },
+  {
+   "t": 4.5,
+   "sound": "heart"
+  },
+  {
+   "t": 5.8,
+   "sound": "ding"
+  },
+  {
+   "t": 7.65,
+   "sound": "ding"
+  },
+  {
+   "t": 9.5,
+   "sound": "ding"
+  },
+  {
+   "t": 11.35,
+   "sound": "ding"
+  },
+  {
+   "t": 13.2,
+   "sound": "bang"
+  }
+ ],
+ "musicStyle": "lofi"
+}

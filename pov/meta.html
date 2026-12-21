@@ -13,7 +13,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:bl
 </head>
 <body>
 <canvas id="c"></canvas>
-<script>
+<script type="module">
+import { FACES, mixFace, drawKelvin } from './kelvin-rig.js';
 const EPISODES = {
   ep1: {
     hook: ['I let 4 AIs run', 'my TikTok for 10 days.'],
@@ -41,6 +42,15 @@ const EPISODES = {
     end: ['Kelvin needs', 'a new job.'], cta: 'Give him one in 1 word 👇', cta2: 'The AIs make the top answer',
     times: { hook: 0, montage: 1.8, stats: 3.4, chat: 5.8, end: 13.2, done: 16.5 },
   },
+  // ep3+: game moment (Qian, 21 Dec): crazy thing at 0-1 s, two options + 3 s countdown, an unexpected result in the same clip.
+  ep3: {
+    theme: 'pixel', mode: 'game', textScale: .65, hookBar: 'I let 4 AIs run my TikTok · ep 3', montage: [],
+    crazy: ["Kelvin's fish set off", 'the office fire alarm 🚨'],
+    options: ['🏃 RUN', '🐟 EAT THE FISH'],
+    result: ['He ate the fish.', "It wasn't the fish...", "CEO's toaster 🍞🔥"],
+    end: ['What would', 'YOU pick?'], cta: '🏃 or 🐟 ?', ctaSize: 30, cta2: 'Ep 3: the AIs tried a game',
+    times: { hook: 0, opts: 1.6, result: 5.0, end: 9.2, done: 12 },
+  },
 };
 const qs = new URLSearchParams(location.search), ep = EPISODES[qs.get('s')] || EPISODES.ep1, T = ep.times;
 // Visual themes we rotate between episodes to see which style performs best (Qian, 16 Dec). ?theme= overrides ep.theme.
@@ -50,7 +60,7 @@ const THEMES = {
   pixel: { bg: '#1a1033', box: '#ffcf5c', boxFg: '#1a1033', accent: '#ff3b6b', sub: '#c9b8e8', font: 'P,monospace', chatBg: '#2b1d3a', chatTop: '#ff3b6b', scan: true, small: .5 },
   pop:   { bg: '#ff7ab6', box: '#fff35c', boxFg: '#111', accent: '#3b5bff', sub: '#fff', font: 'Fredoka,"Noto Color Emoji",sans-serif', chatBg: '#9fe8ff', chatTop: '#3b5bff', tilt: true },
 };
-const TH = THEMES[qs.get('theme') || ep.theme || 'dark'];
+const TH = { ...THEMES[qs.get('theme') || ep.theme || 'dark'] }; if (ep.textScale && TH.small) TH.small = ep.textScale;
 const W = 390, cv = document.getElementById('c'), cx = cv.getContext('2d');
 let H = 693, S = 1, D = 1;
 function resize() { D = Math.min(3, devicePixelRatio || 1); S = innerWidth / W; H = innerHeight / S; cv.width = innerWidth * D; cv.height = innerHeight * D; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; }
@@ -65,7 +75,34 @@ function boxText(s, x, y, size, fg = TH.boxFg, bg = TH.box) { const sz = Math.ro
 function rrect(x, y, w, h, r, fill) { cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fillStyle = fill; cx.fill(); }
 function wrap(s, maxW, size) { cx.font = `600 ${Math.round(size * (TH.small || 1))}px ${SF}`; const out = []; let line = ''; for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; }
 
+function drawGame(r) {
+  const g = ep, Tm = g.times; let face = FACES.panic, ky = H * .47, ks = 300, alarm = r < Tm.result;
+  if (alarm && Math.floor(r * 4) % 2 === 0) { cx.fillStyle = 'rgba(255,40,60,.35)'; cx.fillRect(0, 0, W, H); }
+  if (r < Tm.opts) { drawKelvin(cx, W / 2, ky, ks, face, r, 0, true); g.crazy.forEach((l, i) => boxText(l, W / 2, H * .78 + i * 48, 24)); }
+  else if (r < Tm.result) {
+    const lt = r - Tm.opts; ky = H * .36; ks = 230; drawKelvin(cx, W / 2, ky, ks, face, r, 0, true);
+    g.options.forEach((o, i) => { const k = ease((lt - i * .15) / .3); if (k <= 0) return; cx.save(); cx.globalAlpha = k; cx.translate((1 - k) * (i ? 60 : -60), 0);
+      rrect(40, H * .62 + i * 92, W - 80, 74, 12, i ? TH.accent : TH.box); text(o, W / 2, H * .62 + i * 92 + 37, 30, i ? '#fff' : TH.boxFg); cx.restore(); });
+    const n = Math.max(1, 3 - Math.floor((lt - .4) / ((Tm.result - Tm.opts - .4) / 3))); if (lt > .4) { const pz = 1 + (1 - ((lt - .4) % 1)) * .3; cx.save(); cx.translate(W - 50, 150); cx.scale(pz, pz); text(String(n), 0, 0, 64, TH.accent); cx.restore(); }
+  } else if (r < Tm.end) {
+    const lt = r - Tm.result, per = (Tm.end - Tm.result) / g.result.length, j = Math.min(g.result.length - 1, Math.floor(lt / per));
+    face = j === 0 ? FACES.smug : j === 1 ? mixFace(FACES.smug, FACES.neutral, ease((lt - per) / .3)) : FACES.panic;
+    if (j === 2) { cx.fillStyle = Math.floor(r * 6) % 2 ? 'rgba(255,120,0,.35)' : 'rgba(255,40,60,.3)'; cx.fillRect(0, 0, W, H); }
+    drawKelvin(cx, W / 2, H * .4, 280, face, r, 0, true);
+    g.result.forEach((l, i) => { const k = ease((lt - i * per) / .25); if (k <= 0) return; cx.save(); cx.globalAlpha = k; boxText(l, W / 2, H * .7 + i * 48, i === 2 ? 27 : 24, i === 2 ? '#fff' : TH.boxFg, i === 2 ? TH.accent : TH.box); cx.restore(); });
+  } else {
+    const lt = r - Tm.end; drawKelvin(cx, W / 2, H * .3, 170, FACES.neutral, r, 0, true);
+    g.end.forEach((l, i) => { const k = ease((lt - i * .3) / .25); if (k > 0) { cx.save(); cx.globalAlpha = k; boxText(l, W / 2, H * .5 + i * 54, 36); cx.restore(); } });
+    const k = ease((lt - .8) / .3); if (k > 0) { cx.save(); cx.globalAlpha = k; const p = 1 + Math.sin(lt * 6) * .04; cx.translate(W / 2, H * .7); cx.scale(p, p); boxText(g.cta, 0, 0, g.ctaSize, '#fff', TH.accent); cx.restore(); }
+    const k2 = ease((lt - 1.3) / .3); if (k2 > 0) { cx.save(); cx.globalAlpha = k2; text(g.cta2, W / 2, H * .82, 18, TH.sub, 'center', 700); cx.restore(); }
+  }
+  rrect(0, 0, W, 104, 0, '#111'); text(g.hookBar, W / 2, 70, 14, '#fff', 'center', 800);
+}
 function draw(r) {
+  if (ep.mode === 'game') { cx.setTransform(D * S, 0, 0, D * S, 0, 0); cx.fillStyle = TH.bg; cx.fillRect(0, 0, W, H); return drawGame(r); }
+  drawMeta(r);
+}
+function drawMeta(r) {
   cx.setTransform(D * S, 0, 0, D * S, 0, 0); cx.fillStyle = TH.bg; cx.fillRect(0, 0, W, H);
   if (TH.lines) { cx.strokeStyle = 'rgba(160,140,60,.25)'; cx.lineWidth = 1; for (let y = 40; y < H; y += 32) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); } }
   // 1. hook: big white-on-black text, typed in, with the first clip flashing behind it

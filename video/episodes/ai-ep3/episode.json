@@ -1,0 +1,75 @@
+{
+ "title": "I let 4 AIs run my TikTok \u00b7 Ep 3",
+ "durationMs": 12000,
+ "storyTag": "@gamebyvote",
+ "music": true,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/meta.html?s=ep3&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ]
+ ],
+ "taps": [],
+ "voice": [],
+ "sfx": [
+  {
+   "t": 0.0,
+   "sound": "buzz"
+  },
+  {
+   "t": 0.5,
+   "sound": "buzz"
+  },
+  {
+   "t": 1.0,
+   "sound": "buzz"
+  },
+  {
+   "t": 1.6,
+   "sound": "ding"
+  },
+  {
+   "t": 2.0,
+   "sound": "tick"
+  },
+  {
+   "t": 3.0,
+   "sound": "tick"
+  },
+  {
+   "t": 4.0,
+   "sound": "tick"
+  },
+  {
+   "t": 5.0,
+   "sound": "freeze"
+  },
+  {
+   "t": 6.4,
+   "sound": "heart"
+  },
+  {
+   "t": 7.8,
+   "sound": "bang"
+  },
+  {
+   "t": 9.2,
+   "sound": "ding"
+  }
+ ],
+ "musicStyle": "hype"
+}

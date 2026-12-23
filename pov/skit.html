@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvin office skit · Game By Vote</title>
+<!-- Voiced office skit (24 Dec): Kelvin fakes bad wifi on a call; the boss turns out to be across the table.
+     Starts on load, or on postMessage({beat:'go'}) with &wait=1. &at=SECONDS holds one frame for checking. -->
+<style>@font-face{font-family:Fredoka;font-weight:600;src:url(./assets/fonts/fredoka-latin-600-normal.woff2)}@font-face{font-family:Fredoka;font-weight:700 900;src:url(./assets/fonts/fredoka-latin-700-normal.woff2)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+</head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { FACES, drawKelvin } from './kelvin-rig.js';
+const T = { opts: 1.6, lag: 3.1, frozen: 4.9, reveal: 6.0, tail: 8.5 };
+const W = 390, INK = '#1a1424', cv = document.getElementById('c'), cx = cv.getContext('2d'), qs = new URLSearchParams(location.search);
+let H, S, D;
+function resize() { D = Math.min(3, devicePixelRatio || 1); S = innerWidth / W; H = innerHeight / S; cv.width = innerWidth * D; cv.height = innerHeight * D; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; }
+addEventListener('resize', resize); resize();
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const STUCK = { ...FACES.panic, brow: .45, browY: -6, eye: .6, pupil: .8, look: .9, mouth: 'wail', open: .75, curve: .2, sweat: 0, wobble: 0, squash: .06 };
+function box(x, y, w, h, r, fill, line) { cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fillStyle = fill; cx.fill(); if (line) { cx.strokeStyle = INK; cx.lineWidth = line; cx.stroke(); } }
+function text(s, x, y, size, col, align = 'center') { cx.font = `700 ${size}px Fredoka,"Noto Color Emoji",sans-serif`; cx.textAlign = align; cx.textBaseline = 'middle'; cx.fillStyle = col; cx.fillText(s, x, y); }
+function cap(s, y, size = 32, fg = '#111', bg = '#fff') { cx.font = `700 ${size}px Fredoka,"Noto Color Emoji",sans-serif`; const w = cx.measureText(s).width + 28; box(W / 2 - w / 2, y - size * .8, w, size * 1.6, 12, bg, 3); text(s, W / 2, y + 1, size, fg); }
+function hat(x, y, s) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.strokeStyle = INK; cx.lineWidth = 9; cx.lineJoin = 'round';
+  cx.fillStyle = '#e8313f'; cx.beginPath(); cx.moveTo(-108, -120); cx.quadraticCurveTo(-30, -290, 120, -215); cx.quadraticCurveTo(60, -200, 108, -120); cx.closePath(); cx.fill(); cx.stroke();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(126, -208, 27, 0, 7); cx.fill(); cx.stroke(); cx.beginPath(); cx.roundRect(-128, -142, 256, 42, 21); cx.fill(); cx.stroke(); cx.restore(); }
+function kelvin(x, y, size, face, t, talk) { drawKelvin(cx, x, y, size, face, t, talk); hat(x, y, size / 400); }
+function boss(x, y, s, talk, blink) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.strokeStyle = INK; cx.lineWidth = 9; cx.lineJoin = cx.lineCap = 'round';
+  cx.fillStyle = '#5f7f95'; cx.beginPath(); cx.roundRect(-130, -170, 260, 360, 70); cx.fill(); cx.stroke();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(-60, 100); cx.lineTo(0, 140); cx.lineTo(60, 100); cx.lineTo(60, 190); cx.lineTo(-60, 190); cx.closePath(); cx.fill(); cx.stroke();
+  cx.fillStyle = '#c62f3b'; cx.beginPath(); cx.moveTo(-15, 130); cx.lineTo(15, 130); cx.lineTo(20, 190); cx.lineTo(-20, 190); cx.closePath(); cx.fill(); cx.stroke();
+  for (const d of [-1, 1]) { cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(d * 54 - 42, -80, 84, 62, 16); cx.fill(); cx.stroke();
+    cx.fillStyle = INK; if (blink) cx.fillRect(d * 54 - 26, -52, 52, 7); else { cx.beginPath(); cx.arc(d * 54 + 14, -47, 12, 0, 7); cx.fill(); cx.fillStyle = '#5f7f95'; cx.fillRect(d * 54 - 37, -76, 74, 17); }
+    cx.beginPath(); cx.moveTo(d * 20, -100); cx.lineTo(d * 88, -104); cx.stroke(); }
+  if (talk > .15) { cx.fillStyle = '#3b1522'; cx.beginPath(); cx.ellipse(0, 40, 30, 5 + talk * 20, 0, 0, 7); cx.fill(); cx.stroke(); } else { cx.beginPath(); cx.moveTo(-30, 42); cx.lineTo(30, 42); cx.stroke(); }
+  cx.restore(); }
+function lights(y) { cx.strokeStyle = '#2f4a3a'; cx.lineWidth = 3; cx.beginPath(); for (let x = 0; x <= W; x += 6) cx.lineTo(x, y + Math.sin(x / W * Math.PI * 3) * 9); cx.stroke();
+  for (let i = 0; i < 10; i++) { const x = 20 + i * 39; cx.fillStyle = ['#ff5a5f', '#ffd23f', '#4fd18b', '#58b7ff'][i % 4]; cx.beginPath(); cx.arc(x, y + 7 + Math.sin(x / W * Math.PI * 3) * 9, 6, 0, 7); cx.fill(); } }
+const said = (r, a, b) => r > a && r < b ? Math.abs(Math.sin((r - a) * 17)) : 0;
+
+function call(r) {                                        // Kelvin's webcam view, full screen
+  cx.fillStyle = '#f2d9b8'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#e4c49b'; cx.fillRect(0, H * .66, W, H);
+  box(24, 128, 104, 128, 6, '#25355e', 5); cx.fillStyle = '#ffe9a8'; cx.beginPath(); cx.arc(100, 158, 12, 0, 7); cx.fill();
+  lights(104);
+  const fz = r > T.frozen, lag = r > T.lag, ky = H * .48, size = 285 + ease(r / .3) * 14;
+  let face = { ...FACES.panic }, t = r, talk = 0;
+  if (!lag && r > T.opts) face.look = Math.sin(r * 13) > 0 ? 1 : -1;
+  if (lag && !fz) { talk = said(r, T.lag, T.frozen); face = { ...FACES.panic, open: .2, eye: 1.1, wobble: 0 }; const n = Math.floor((r - T.lag) / .3); if (n % 2) { t = T.lag + n * .3; talk = .7; } }
+  if (fz) { face = STUCK; t = 1; if (r > 5.55 && r < 5.68) t = 2.25; }
+  kelvin(W / 2, ky, size, face, t, talk);
+  // he fakes it: only his own picture slips sideways, the room never glitches
+  if (lag && !fz && Math.floor(r * 10) % 3 === 0) for (let i = 0; i < 3; i++) { const y = Math.round((ky - 90 + i * 75) * D * S), h = Math.round(22 * D * S), dx = Math.round((i % 2 ? 16 : -16) * D * S); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(cv, 0, y, cv.width, h, dx, y, cv.width, h); cx.restore(); }
+  // call chrome
+  box(W - 104, 122, 92, 104, 14, '#2b2f3a', 4); cx.fillStyle = '#5f7f95'; cx.beginPath(); cx.arc(W - 58, 162, 24, 0, 7); cx.fill(); text('B', W - 58, 164, 27, '#fff'); text('Boss: cam off', W - 58, 208, 12, '#fff');
+  if (r < T.opts) { cap('24 Dec, 5:59pm', H * .72, 34, '#fff', '#d92b3a'); cap('Boss: "Quick call?"', H * .72 + 58, 32); }
+  else if (r < T.lag) { const lt = r - T.opts, n = 3 - Math.min(2, Math.floor(lt / .5));
+    box(24, H * .75, 164, 74, 16, '#2fae66', 4); text('STAY ON', 106, H * .75 + 38, 30, '#fff'); box(202, H * .75, 164, 74, 16, '#d92b3a', 4); text('FAKE', 284, H * .75 + 25, 25, '#fff'); text('BAD WIFI', 284, H * .75 + 51, 25, '#fff');
+    const z = 1 + (1 - (lt % .5) / .5) * .3; cx.save(); cx.translate(W / 2, H * .75 - 34); cx.scale(z, z); box(-26, -26, 52, 52, 26, '#ffd23f', 4); text(String(n), 0, 2, 32, INK); cx.restore(); }
+  else if (!fz) cap(r < T.lag + .85 ? '"Boss, you\'re break—"' : '"—break— break—"', H * .74, 32);
+  else cap('(nailed it)', H * .74, 30, '#fff', '#111');
+}
+function room(r) {                                        // hard cut: the same call, seen from across the meeting room
+  cx.fillStyle = '#efe3d0'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#c9b08c'; cx.fillRect(0, H * .60, W, H);
+  box(105, 135, 180, 92, 8, '#fff', 5); text('MEETING ROOM 1', W / 2, 180, 19, '#5a6472'); lights(104);
+  const tk = said(r, 6.35, 6.8) || said(r, 7.0, 8.3);
+  boss(292, H * .47, .50, tk, r > 6.05 && r < 6.2); kelvin(96, H * .47, 190, STUCK, 1, 0);
+  cx.fillStyle = '#8a5a34'; cx.strokeStyle = INK; cx.lineWidth = 5; cx.beginPath(); cx.roundRect(-10, H * .575, W + 20, 46, 8); cx.fill(); cx.stroke(); cx.fillStyle = '#6d4527'; cx.fillRect(40, H * .575 + 48, 26, 150); cx.fillRect(W - 66, H * .575 + 48, 26, 150);
+  for (const x of [96, 292]) { box(x - 38, H * .575 - 40, 76, 46, 6, '#3a4050', 4); cx.fillStyle = '#8d96a8'; cx.beginPath(); cx.arc(x, H * .575 - 17, 6, 0, 7); cx.fill(); }
+  if (r < T.tail) { if (r > 6.95) { cx.save(); cx.translate(-22, 0); cap('"We\'re in the', H * .667, 29); cap('same room."', H * .667 + 42, 29); cx.restore(); } else if (r > 6.3) cap('"Kelvin."', H * .70, 34); }
+  else cap('"...break—"', H * .72, 34);
+}
+function draw(r) { cx.setTransform(D * S, 0, 0, D * S, 0, 0); r < T.reveal ? call(r) : room(r); }
+let go = !qs.has('wait'), t0 = null; addEventListener('message', e => { if (e.data && e.data.beat === 'go') go = true; });
+function frame(now) { if (go && t0 === null) t0 = now; draw(qs.has('at') ? +qs.get('at') : t0 === null ? 0 : (now - t0) / 1000); requestAnimationFrame(frame); }
+(async () => { try { await Promise.all([document.fonts.load('700 20px Fredoka')]); } catch (e) {} requestAnimationFrame(frame); })();
+</script></body></html>

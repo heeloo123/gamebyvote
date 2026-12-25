@@ -54,6 +54,22 @@ def ding():
         t = _t(0.22); out.append(np.sin(2 * np.pi * f * t) * np.exp(-t * 12) * 0.35)
     return np.concatenate(out).astype(np.float32)
 
+def cough():
+    """Cartoon cough: a voiced burst and a breathy noise burst, twice."""
+    rng = np.random.default_rng(7); out = []
+    for d, g in ((.17, 1.0), (.22, .75)):
+        t = _t(d); n = rng.uniform(-1, 1, len(t)); n = np.convolve(n, np.ones(5) / 5, "same") - np.convolve(n, np.ones(41) / 41, "same")
+        ph = 2 * np.pi * np.cumsum(190 - 420 * t) / SR
+        v = np.tanh(3 * np.sin(ph) + 1.5 * np.sin(ph * 3)) * np.sin(2 * np.pi * 620 * t)
+        env = np.minimum(1, t / .008) * np.exp(-t * 15); out += [(n * 1.1 + v * .35) * env * g * .8, np.zeros(int(SR * .03))]
+    return np.concatenate(out).astype(np.float32)
+
+def whoosh():
+    """Cloth falling: a swell of low noise and a soft thud."""
+    t = _t(0.55); n = np.convolve(np.random.default_rng(5).uniform(-1, 1, len(t)), np.ones(14) / 14, "same")
+    thud = np.where(t > .4, np.sin(2 * np.pi * 75 * t) * np.exp(-np.maximum(0, t - .4) * 28) * .5, 0)
+    return (n * np.sin(np.pi * t / .55) * .8 + thud).astype(np.float32)
+
 def tick():
     """Countdown tick."""
     t = _t(0.05); return (np.sin(2 * np.pi * 2400 * t) * np.exp(-t * 90) * 0.5).astype(np.float32)
@@ -74,7 +90,7 @@ def bang():
     t = _t(0.45); rng = np.random.default_rng(3)
     return (np.sin(2 * np.pi * 60 * t) * np.exp(-t * 9) * .9 + rng.uniform(-1, 1, len(t)) * np.exp(-t * 30) * .5).astype(np.float32)
 
-SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze}
+SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze, "cough": cough, "whoosh": whoosh}
 
 def main(name, seconds, out_path):
     ep = json.loads((VIDEO / "episodes" / name / "episode.json").read_text())

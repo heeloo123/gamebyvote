@@ -1,0 +1,97 @@
+{
+ "title": "Kelvin's Excuses #2: calling in sick",
+ "durationMs": 10300,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/skit.html?s=sick&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.1,
+   "text": "Boss, I'm sick.",
+   "voice": "bm_george",
+   "speed": 1.15
+  },
+  {
+   "t": 1.25,
+   "text": "You don't sound sick.",
+   "voice": "am_michael",
+   "speed": 1.2
+  },
+  {
+   "t": 6.05,
+   "text": "Kelvin.",
+   "voice": "am_michael",
+   "speed": 1.0
+  },
+  {
+   "t": 8.2,
+   "text": "Get well soon.",
+   "voice": "am_michael",
+   "speed": 1.0
+  },
+  {
+   "t": 9.5,
+   "text": "Cough.",
+   "voice": "bm_george",
+   "speed": 1.0
+  }
+ ],
+ "sfx": [
+  {
+   "t": 2.3,
+   "sound": "tick"
+  },
+  {
+   "t": 2.7,
+   "sound": "tick"
+  },
+  {
+   "t": 3.1,
+   "sound": "tick"
+  },
+  {
+   "t": 3.55,
+   "sound": "cough"
+  },
+  {
+   "t": 4.05,
+   "sound": "cough"
+  },
+  {
+   "t": 4.6,
+   "sound": "cough"
+  },
+  {
+   "t": 5.0,
+   "sound": "whoosh"
+  },
+  {
+   "t": 6.75,
+   "sound": "whoosh"
+  },
+  {
+   "t": 7.6,
+   "sound": "freeze"
+  }
+ ]
+}

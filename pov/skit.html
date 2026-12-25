@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kelvin office skit · Game By Vote</title>
-<!-- Voiced office skit (24 Dec): Kelvin fakes bad wifi on a call; the boss turns out to be across the table.
+<!-- Voiced office skits, "Kelvin's Excuses". ?s=wifi (24 Dec, default): fakes bad wifi, the boss is across the table.
+     ?s=sick (26 Dec): fakes being sick, his bedroom backdrop falls: beach. So does the boss's office backdrop.
      Starts on load, or on postMessage({beat:'go'}) with &wait=1. &at=SECONDS holds one frame for checking. -->
 <style>@font-face{font-family:Fredoka;font-weight:600;src:url(./assets/fonts/fredoka-latin-600-normal.woff2)}@font-face{font-family:Fredoka;font-weight:700 900;src:url(./assets/fonts/fredoka-latin-700-normal.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
@@ -26,11 +27,12 @@ function hat(x, y, s) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.stroke
   cx.fillStyle = '#e8313f'; cx.beginPath(); cx.moveTo(-108, -120); cx.quadraticCurveTo(-30, -290, 120, -215); cx.quadraticCurveTo(60, -200, 108, -120); cx.closePath(); cx.fill(); cx.stroke();
   cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(126, -208, 27, 0, 7); cx.fill(); cx.stroke(); cx.beginPath(); cx.roundRect(-128, -142, 256, 42, 21); cx.fill(); cx.stroke(); cx.restore(); }
 function kelvin(x, y, size, face, t, talk) { drawKelvin(cx, x, y, size, face, t, talk); hat(x, y, size / 400); }
-function boss(x, y, s, talk, blink) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.strokeStyle = INK; cx.lineWidth = 9; cx.lineJoin = cx.lineCap = 'round';
+function boss(x, y, s, talk, blink, shades) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.strokeStyle = INK; cx.lineWidth = 9; cx.lineJoin = cx.lineCap = 'round';
   cx.fillStyle = '#5f7f95'; cx.beginPath(); cx.roundRect(-130, -170, 260, 360, 70); cx.fill(); cx.stroke();
   cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(-60, 100); cx.lineTo(0, 140); cx.lineTo(60, 100); cx.lineTo(60, 190); cx.lineTo(-60, 190); cx.closePath(); cx.fill(); cx.stroke();
   cx.fillStyle = '#c62f3b'; cx.beginPath(); cx.moveTo(-15, 130); cx.lineTo(15, 130); cx.lineTo(20, 190); cx.lineTo(-20, 190); cx.closePath(); cx.fill(); cx.stroke();
-  for (const d of [-1, 1]) { cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(d * 54 - 42, -80, 84, 62, 16); cx.fill(); cx.stroke();
+  if (shades) { cx.fillStyle = INK; cx.fillRect(-20, -66, 40, 12); for (const d of [-1, 1]) { cx.beginPath(); cx.roundRect(d * 54 - 42, -80, 84, 56, [8, 8, 26, 26]); cx.fill(); cx.strokeStyle = '#8fa9ff'; cx.beginPath(); cx.moveTo(d * 54 - 20, -44); cx.lineTo(d * 54 + 4, -66); cx.stroke(); cx.strokeStyle = INK; } }
+  else for (const d of [-1, 1]) { cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(d * 54 - 42, -80, 84, 62, 16); cx.fill(); cx.stroke();
     cx.fillStyle = INK; if (blink) cx.fillRect(d * 54 - 26, -52, 52, 7); else { cx.beginPath(); cx.arc(d * 54 + 14, -47, 12, 0, 7); cx.fill(); cx.fillStyle = '#5f7f95'; cx.fillRect(d * 54 - 37, -76, 74, 17); }
     cx.beginPath(); cx.moveTo(d * 20, -100); cx.lineTo(d * 88, -104); cx.stroke(); }
   if (talk > .15) { cx.fillStyle = '#3b1522'; cx.beginPath(); cx.ellipse(0, 40, 30, 5 + talk * 20, 0, 0, 7); cx.fill(); cx.stroke(); } else { cx.beginPath(); cx.moveTo(-30, 42); cx.lineTo(30, 42); cx.stroke(); }
@@ -70,7 +72,58 @@ function room(r) {                                        // hard cut: the same 
   if (r < T.tail) { if (r > 6.95) { cx.save(); cx.translate(-22, 0); cap('"We\'re in the', H * .667, 29); cap('same room."', H * .667 + 42, 29); cx.restore(); } else if (r > 6.3) cap('"Kelvin."', H * .70, 34); }
   else cap('"...break—"', H * .72, 34);
 }
-function draw(r) { cx.setTransform(D * S, 0, 0, D * S, 0, 0); r < T.reveal ? call(r) : room(r); }
+
+// ---- ?s=sick -------------------------------------------------------------------------------------------------
+const Q = { reply: 1.2, opts: 2.3, cough: 3.5, fall: 5.0, boss: 6.0, bossFall: 6.75, wide: 7.6, tail: 9.45 };
+const COUGHS = [3.55, 4.05, 4.6];
+function beach(r, hz) { const g = cx.createLinearGradient(0, 0, 0, H * hz); g.addColorStop(0, '#58c4f5'); g.addColorStop(1, '#c8f0ff'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = '#ffd23f'; cx.strokeStyle = INK; cx.lineWidth = 4; cx.beginPath(); cx.arc(70, 165, 34, 0, 7); cx.fill(); cx.stroke();
+  cx.fillStyle = '#1f9fc4'; cx.fillRect(0, H * hz, W, H); cx.strokeStyle = '#fff'; cx.lineWidth = 4; for (let k = 0; k < 2; k++) { cx.beginPath(); for (let x = -10; x <= W + 10; x += 8) cx.lineTo(x, H * hz + 20 + k * 22 + Math.sin(x / 26 + r * 2.4 + k * 2) * 4); cx.stroke(); }
+  cx.fillStyle = '#f6dc9c'; cx.beginPath(); cx.moveTo(0, H * hz + 64); for (let x = 0; x <= W; x += 10) cx.lineTo(x, H * hz + 62 + Math.sin(x / 60 + r * 1.2) * 5); cx.lineTo(W, H); cx.lineTo(0, H); cx.fill(); }
+function palm(x, y, r) { cx.strokeStyle = INK; cx.lineCap = 'round'; cx.lineWidth = 24; cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x - 34, y - 120, x - 8, y - 235); cx.stroke(); cx.strokeStyle = '#a8713f'; cx.lineWidth = 15; cx.stroke();
+  for (const a of [-2.7, -2.1, -1.2, -.5, .1]) { cx.save(); cx.translate(x - 8, y - 238); cx.rotate(a + Math.sin(r * 2 + a) * .04); cx.fillStyle = '#3fa85a'; cx.strokeStyle = INK; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(45, -26, 96, 12); cx.quadraticCurveTo(45, 14, 0, 0); cx.fill(); cx.stroke(); cx.restore(); } }
+// a printed sheet hung behind the caller; k = 0 hanging, 1 = on the floor
+function sheet(k, wob, paint, up = -120) { cx.save(); cx.translate(0, up + k * k * H * 1.25); cx.translate(20, 90); cx.rotate(wob + (k > 0 ? .10 * Math.sin(Math.min(1, k * 2) * Math.PI / 2) : 0)); cx.translate(-20, -90);
+  cx.beginPath(); cx.rect(-40, 84, W + 80, H); cx.save(); cx.clip(); paint(); cx.restore(); cx.strokeStyle = INK; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(-40, 84); cx.lineTo(W + 40, 84); cx.stroke();
+  for (const x of [40, W / 2, W - 40]) box(x - 8, 72, 16, 26, 4, '#f2b134', 3); cx.restore(); }
+function bedroom() { cx.fillStyle = '#b9c9ee'; cx.fillRect(-60, 0, W + 120, H * 2); cx.fillStyle = '#a7b8e2'; for (let x = -40; x < W + 60; x += 44) cx.fillRect(x, 0, 16, H * 2);
+  cx.save(); cx.translate(0, 120); box(26, 132, 96, 100, 6, '#d8f1ff', 5); cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.arc(96, 162, 11, 0, 7); cx.fill(); box(-60, H * .53, W + 120, 130, 40, '#7a5230', 5); box(20, H * .50, 150, 90, 30, '#fff', 5); box(220, H * .50, 150, 90, 30, '#fff', 5); cx.restore(); }
+function office() { cx.fillStyle = '#cfd8de'; cx.fillRect(-60, 0, W + 120, H * 2); cx.save(); cx.translate(0, 120); box(26, 128, 118, 82, 6, '#fff', 5); cx.strokeStyle = '#d92b3a'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(40, 192); cx.lineTo(70, 168); cx.lineTo(95, 178); cx.lineTo(130, 144); cx.stroke();
+  for (let i = 0; i < 3; i++) box(-30, 262 + i * 84, 130, 80, 4, '#93a3ad', 5); for (let i = 0; i < 3; i++) box(W - 80, 262 + i * 84, 130, 80, 4, '#93a3ad', 5); cx.restore(); }
+function ring(x, y, s) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.strokeStyle = INK; cx.lineWidth = 60; cx.beginPath(); cx.ellipse(0, 0, 165, 52, 0, .02 * Math.PI, .98 * Math.PI); cx.stroke(); cx.strokeStyle = '#ffd23f'; cx.lineWidth = 44; cx.stroke(); cx.setLineDash([42, 62]); cx.lineCap = 'butt'; cx.strokeStyle = '#ff6f59'; cx.stroke(); cx.restore(); }
+function tag() { cap("Kelvin's Excuses #2", 58, 17, '#fff', '#111'); }
+function tile(r) { const x = W - 104, y = 122; cx.save(); box(x, y, 92, 104, 14, '#cfd8de', 4); cx.clip(); box(x - 10, y + 40, 34, 80, 2, '#93a3ad', 3); box(x + 70, y + 40, 34, 80, 2, '#93a3ad', 3); boss(x + 46, y + 62, .23, said(r, 1.3, 2.2)); cx.fillStyle = INK; cx.fillRect(x, y + 84, 92, 24); text('Boss', x + 46, y + 95, 13, '#fff'); cx.restore(); cx.strokeStyle = INK; cx.lineWidth = 4; cx.beginPath(); cx.roundRect(x, y, 92, 104, 14); cx.stroke(); }
+function sickCall(r) {
+  beach(r, .50); palm(352, H * .62, r);
+  const n = COUGHS.filter(c => r > c).length, last = n ? r - COUGHS[n - 1] : 9, hit = last < .28 ? 1 - last / .28 : 0, k = Math.max(0, (r - Q.fall) / .55), fallen = r > Q.fall;
+  if (k < 1.1) sheet(k, Math.sin(r * 30) * .012 * n * (last < .5 ? 1 : .3) + (n > 1 && !fallen ? .022 * (n - 1) : 0), bedroom, n > 2 ? -20 : n > 1 ? -75 : -120);
+  const ky = H * .45 + hit * 16, face = fallen ? (r > Q.fall + .35 ? { ...FACES.panic, wobble: 0, sweat: 1 } : FACES.beg) : r > Q.cough ? { ...FACES.cry, tears: 0, open: hit > 0 ? .9 : .15, wobble: hit } : { ...FACES.beg, eye: .7, tears: .2, look: r > Q.opts ? (Math.sin(r * 13) > 0 ? 1 : -1) : 0 };
+  drawKelvin(cx, W / 2, ky, 290 + hit * 22, face, fallen ? (r > 5.65 && r < 5.78 ? 2.25 : 1) : r, said(r, .15, .95));
+  if (fallen) ring(W / 2, ky + 88, 290 / 400);
+  // the props that sell the lie: ice pack, thermometer, blanket (they drop with the backdrop)
+  const dy = k * k * H; cx.save(); cx.translate(0, dy); box(W / 2 - 46, ky - 138, 92, 46, 20, '#7fd0ff', 5); cx.save(); cx.translate(W / 2 + 26, ky + 58); cx.rotate(-.5); box(0, -7, 74, 14, 7, '#fff', 4); box(0, -4, 30, 8, 4, '#e8313f'); cx.restore();
+  box(-20, ky + 92, W + 40, H, 34, '#4e6fd0', 5); cx.strokeStyle = '#8fa9ff'; cx.lineWidth = 7; for (let i = 0; i < 4; i++) { cx.beginPath(); cx.moveTo(0, ky + 128 + i * 60); cx.lineTo(W, ky + 128 + i * 60); cx.stroke(); } cx.restore();
+  tile(r);
+  if (r < Q.reply) { cap('Calling in sick 🤒', H * .65, 32, '#fff', '#d92b3a'); cap('"Boss… I\'m sick."', H * .65 + 58, 31); }
+  else if (r < Q.opts) { cap('Boss: "You don\'t', H * .66, 32); cap('sound sick."', H * .66 + 48, 32); }
+  else if (r < Q.cough) { const lt = r - Q.opts, c = 3 - Math.min(2, Math.floor(lt / .4));
+    box(24, H * .66, 146, 78, 16, '#d92b3a', 4); text('COUGH', 97, H * .66 + 26, 26, '#fff'); text('LOUDER', 97, H * .66 + 54, 26, '#fff'); box(178, H * .66, 146, 78, 16, '#2fae66', 4); text('TELL THE', 251, H * .66 + 26, 26, '#fff'); text('TRUTH', 251, H * .66 + 54, 26, '#fff');
+    const z = 1 + (1 - (lt % .4) / .4) * .3; cx.save(); cx.translate(174, H * .66 - 32); cx.scale(z, z); box(-26, -26, 52, 52, 26, '#ffd23f', 4); text(String(c), 0, 2, 32, INK); cx.restore(); }
+  else if (!fallen && n) cap(['*cough*', '*COUGH*', '*COUGH!!*'][n - 1], H * .72, [30, 38, 48][n - 1]);
+}
+function bossCall(r) { beach(r, .50); palm(60, H * .62, r); const k = Math.max(0, (r - Q.bossFall) / .5), f = k > 0;
+  if (k < 1.1) sheet(k, r > Q.bossFall - .3 && !f ? Math.sin(r * 34) * .014 : 0, office);
+  boss(W / 2, H * .46, .92, said(r, 6.1, 6.55), f && r < Q.bossFall + .25, f && r > Q.bossFall + .3);
+  if (f) ring(W / 2, H * .46 + 150, .86); if (k < 1.1) { box(-20, H * .67 + k * k * H, W + 40, H, 10, '#8a5a34', 5); }
+  if (!f) { cap('Boss: "Kelvin…"', H * .74, 30); } }
+function wideBeach(r) { beach(r, .40); palm(364, H * .56, r);
+  for (const [x, c] of [[98, '#ff6f59'], [286, '#3b8ee0']]) { cx.strokeStyle = INK; cx.lineWidth = 9; for (const d of [-1, 1]) { cx.beginPath(); cx.moveTo(x + d * 62, H * .56); cx.lineTo(x + d * 78, H * .66); cx.stroke(); } box(x - 80, H * .33, 160, H * .26, 18, c, 5); cx.fillStyle = 'rgba(255,255,255,.55)'; for (const d of [-48, 0, 48]) cx.fillRect(x + d - 9, H * .33 + 3, 18, H * .26 - 6); }
+  drawKelvin(cx, 98, H * .45, 170, { ...FACES.panic, wobble: 0, look: .9, open: .25 }, 1, said(r, 9.5, 9.95)); ring(98, H * .45 + 50, 170 / 400);
+  boss(286, H * .45, .47, said(r, 8.25, 9.15), r < 0, true); ring(286, H * .45 + 74, .43);
+  for (const [x, a] of [[160, .25], [226, -.25]]) { cx.save(); cx.translate(x, H * .45 + 34); cx.rotate(a); box(-13, -24, 26, 48, 6, '#2b2f3a', 4); cx.fillStyle = '#9fdcff'; cx.fillRect(-8, -17, 16, 32); cx.restore(); }
+  cx.save(); cx.translate(-22, 0); if (r > Q.tail) cap('"…cough."', H * .72, 32); else if (r > 8.15) cap('Boss: "Get well soon."', H * .72, 28); cx.restore(); }
+function sick(r) { r < Q.boss ? sickCall(r) : r < Q.wide ? bossCall(r) : wideBeach(r); tag(); }
+function draw(r) { cx.setTransform(D * S, 0, 0, D * S, 0, 0); if (qs.get('s') === 'sick') sick(r); else r < T.reveal ? call(r) : room(r); }
 let go = !qs.has('wait'), t0 = null; addEventListener('message', e => { if (e.data && e.data.beat === 'go') go = true; });
 function frame(now) { if (go && t0 === null) t0 = now; draw(qs.has('at') ? +qs.get('at') : t0 === null ? 0 : (now - t0) / 1000); requestAnimationFrame(frame); }
 (async () => { try { await Promise.all([document.fonts.load('700 20px Fredoka')]); } catch (e) {} requestAnimationFrame(frame); })();

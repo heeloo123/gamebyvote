@@ -70,6 +70,41 @@ def whoosh():
     thud = np.where(t > .4, np.sin(2 * np.pi * 75 * t) * np.exp(-np.maximum(0, t - .4) * 28) * .5, 0)
     return (n * np.sin(np.pi * t / .55) * .8 + thud).astype(np.float32)
 
+def _noise(n, k, seed):
+    return np.convolve(np.random.default_rng(seed).uniform(-1, 1, n), np.ones(k) / k, "same")
+
+def shower():
+    """4.4 s of quiet running water with a few plops."""
+    t = _t(4.4); n = (_noise(len(t), 3, 1) - _noise(len(t), 25, 1)) * .10
+    for i, at in enumerate(np.arange(.2, 4.2, .37)):
+        u = np.maximum(0, t - at); n += np.where(t > at, np.sin(2 * np.pi * (420 + 90 * (i % 3) + 900 * u) * u) * np.exp(-u * 38) * .14, 0)
+    return (n * np.minimum(1, (4.4 - t) / .1)).astype(np.float32)
+
+def flood():
+    """2.7 s rush of water: a hiss over a low rumble that swells and stays."""
+    t = _t(2.7); hiss = _noise(len(t), 4, 2) - _noise(len(t), 40, 2); low = _noise(len(t), 90, 3) * 3
+    return ((hiss * .3 + low * .35) * np.minimum(1, t / .12) * (1 + .25 * np.sin(2 * np.pi * 3.1 * t)) * np.minimum(1, (2.7 - t) / .05)).astype(np.float32)
+
+def scream():
+    """1.75 s cartoon "aaaah": a buzzy tone through two vowel resonances, with a wobble."""
+    t = _t(1.75); f = 430 + 90 * np.minimum(1, t / .25) + 28 * np.sin(2 * np.pi * 7.5 * t); ph = 2 * np.pi * np.cumsum(f) / SR
+    v = sum(np.sin(ph * k) * (np.exp(-((k * 520 - 950) / 420) ** 2) + .6 * np.exp(-((k * 520 - 1500) / 450) ** 2) + .15 / k) for k in range(1, 9))
+    return (np.tanh(v * 1.1) * .34 * np.minimum(1, t / .05) * np.minimum(1, (1.75 - t) / .06)).astype(np.float32)
+
+def crash():
+    """Wall smash: thud, rubble, a few clinks."""
+    t = _t(0.75); n = _noise(len(t), 6, 4) * np.exp(-t * 9) * 1.6 + np.sin(2 * np.pi * (90 - 40 * t) * t) * np.exp(-t * 11)
+    for at, f in ((.22, 900), (.34, 1250), (.47, 760)):
+        u = np.maximum(0, t - at); n += np.where(t > at, np.sin(2 * np.pi * f * u) * np.exp(-u * 45) * .3, 0)
+    return (np.tanh(n * 1.3) * .85).astype(np.float32)
+
+def drip():
+    t = _t(0.16); return (np.sin(2 * np.pi * (700 + 3200 * t) * t) * np.exp(-t * 30) * .5).astype(np.float32)
+
+def quack():
+    t = _t(0.2); ph = 2 * np.pi * np.cumsum(330 - 500 * t) / SR
+    return (np.tanh(sum(np.sin(ph * k) for k in range(1, 7))) * np.sin(2 * np.pi * 1100 * t) * np.sin(np.pi * t / .2) * .45).astype(np.float32)
+
 def tick():
     """Countdown tick."""
     t = _t(0.05); return (np.sin(2 * np.pi * 2400 * t) * np.exp(-t * 90) * 0.5).astype(np.float32)
@@ -90,7 +125,7 @@ def bang():
     t = _t(0.45); rng = np.random.default_rng(3)
     return (np.sin(2 * np.pi * 60 * t) * np.exp(-t * 9) * .9 + rng.uniform(-1, 1, len(t)) * np.exp(-t * 30) * .5).astype(np.float32)
 
-SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze, "cough": cough, "whoosh": whoosh}
+SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze, "cough": cough, "whoosh": whoosh, "shower": shower, "flood": flood, "scream": scream, "crash": crash, "drip": drip, "quack": quack}
 
 def main(name, seconds, out_path):
     ep = json.loads((VIDEO / "episodes" / name / "episode.json").read_text())

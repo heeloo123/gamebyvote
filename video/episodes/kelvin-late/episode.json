@@ -1,0 +1,101 @@
+{
+ "title": "Kelvin's Excuses #3: five minutes away",
+ "durationMs": 10050,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/skit.html?s=late&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.05,
+   "text": "I'm five minutes away!",
+   "voice": "bm_george",
+   "speed": 1.2
+  },
+  {
+   "t": 1.55,
+   "text": "Is that water?",
+   "voice": "am_michael",
+   "speed": 1.15
+  },
+  {
+   "t": 3.72,
+   "text": "It's raining!",
+   "voice": "bm_george",
+   "speed": 1.35
+  },
+  {
+   "t": 8.3,
+   "text": "Four minutes.",
+   "voice": "am_michael",
+   "speed": 1.0
+  },
+  {
+   "t": 9.2,
+   "text": "Told you.",
+   "voice": "bm_george",
+   "speed": 1.05
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0,
+   "sound": "shower"
+  },
+  {
+   "t": 2.5,
+   "sound": "tick"
+  },
+  {
+   "t": 2.9,
+   "sound": "tick"
+  },
+  {
+   "t": 3.3,
+   "sound": "tick"
+  },
+  {
+   "t": 4.5,
+   "sound": "flood"
+  },
+  {
+   "t": 5.0,
+   "sound": "bang"
+  },
+  {
+   "t": 5.42,
+   "sound": "scream"
+  },
+  {
+   "t": 7.2,
+   "sound": "crash"
+  },
+  {
+   "t": 7.6,
+   "sound": "quack"
+  },
+  {
+   "t": 8.0,
+   "sound": "drip"
+  }
+ ]
+}

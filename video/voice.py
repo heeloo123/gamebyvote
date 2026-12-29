@@ -101,6 +101,18 @@ def crash():
 def drip():
     t = _t(0.16); return (np.sin(2 * np.pi * (700 + 3200 * t) * t) * np.exp(-t * 30) * .5).astype(np.float32)
 
+def tada():
+    """Small brass-like fanfare: two short notes and a held chord."""
+    out = np.zeros(int(SR * 1.25), np.float32)
+    for at, d, fs in ((0, .11, (392, 494)), (.14, .11, (392, 494)), (.28, .9, (523, 659, 784))):
+        t = _t(d); e = np.minimum(1, t / .015) * np.exp(-t * 2.6) * np.minimum(1, (d - t) / .04)
+        a = sum(np.sin(2 * np.pi * f * k * t) / k for f in fs for k in (1, 2, 3, 4, 5)) * e * .13; i = int(at * SR); out[i:i + len(a)] += a
+    return np.tanh(out * 1.2).astype(np.float32)
+
+def squeak():
+    """Wet mop on a floor."""
+    t = _t(.26); f = 900 + 500 * np.sin(np.pi * t / .26); return ((np.sin(2 * np.pi * np.cumsum(f) / SR) * .16 + _noise(len(t), 5, 9) * .25) * np.sin(np.pi * t / .26)).astype(np.float32)
+
 def quack():
     t = _t(0.2); ph = 2 * np.pi * np.cumsum(330 - 500 * t) / SR
     return (np.tanh(sum(np.sin(ph * k) for k in range(1, 7))) * np.sin(2 * np.pi * 1100 * t) * np.sin(np.pi * t / .2) * .45).astype(np.float32)
@@ -125,7 +137,7 @@ def bang():
     t = _t(0.45); rng = np.random.default_rng(3)
     return (np.sin(2 * np.pi * 60 * t) * np.exp(-t * 9) * .9 + rng.uniform(-1, 1, len(t)) * np.exp(-t * 30) * .5).astype(np.float32)
 
-SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze, "cough": cough, "whoosh": whoosh, "shower": shower, "flood": flood, "scream": scream, "crash": crash, "drip": drip, "quack": quack}
+SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze, "cough": cough, "whoosh": whoosh, "shower": shower, "flood": flood, "scream": scream, "crash": crash, "drip": drip, "quack": quack, "tada": tada, "squeak": squeak}
 
 def main(name, seconds, out_path):
     ep = json.loads((VIDEO / "episodes" / name / "episode.json").read_text())

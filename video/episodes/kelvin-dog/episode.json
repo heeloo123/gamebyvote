@@ -1,0 +1,95 @@
+{
+ "title": "Kelvin's Excuses #4: my dog ate it",
+ "durationMs": 10150,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/skit.html?s=dog&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.05,
+   "text": "My dog ate it!",
+   "voice": "bm_george",
+   "speed": 1.2
+  },
+  {
+   "t": 1.52,
+   "text": "You don't have a dog.",
+   "voice": "am_michael",
+   "speed": 1.2
+  },
+  {
+   "t": 3.85,
+   "text": "This is Bobby.",
+   "voice": "bm_george",
+   "speed": 1.25
+  },
+  {
+   "t": 4.75,
+   "text": "Woof.",
+   "voice": "bm_george",
+   "speed": 1.0
+  },
+  {
+   "t": 6.95,
+   "text": "Great work, Bobby.",
+   "voice": "am_michael",
+   "speed": 1.0
+  },
+  {
+   "t": 9.1,
+   "text": "Woof.",
+   "voice": "bm_george",
+   "speed": 0.9
+  }
+ ],
+ "sfx": [
+  {
+   "t": 2.6,
+   "sound": "tick"
+  },
+  {
+   "t": 3.0,
+   "sound": "tick"
+  },
+  {
+   "t": 3.4,
+   "sound": "tick"
+  },
+  {
+   "t": 6.15,
+   "sound": "tada"
+  },
+  {
+   "t": 8.55,
+   "sound": "squeak"
+  },
+  {
+   "t": 8.95,
+   "sound": "squeak"
+  },
+  {
+   "t": 9.75,
+   "sound": "squeak"
+  }
+ ]
+}

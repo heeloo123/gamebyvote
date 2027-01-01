@@ -8,6 +8,7 @@
      ?s=sick (26 Dec): fakes being sick, his bedroom backdrop falls: beach. So does the boss's office backdrop.
      ?s=late (28 Dec): "five minutes away" from the bathtub; the pipe bursts and the tub delivers him to the office.
      ?s=dog (30 Dec): "my dog ate my report"; the dog is a mop called Bobby, who then gets Kelvin's job. Kelvin gets the mopping.
+     ?s=gran (2 Jan): "it's Grandma's birthday"; Kelvin plays Grandma, the boss falls for her. Ends on a cliffhanger for #6: "Bring him Monday."
      Starts on load, or on postMessage({beat:'go'}) with &wait=1. &at=SECONDS holds one frame for checking. -->
 <style>@font-face{font-family:Fredoka;font-weight:600;src:url(./assets/fonts/fredoka-latin-600-normal.woff2)}@font-face{font-family:Fredoka;font-weight:700 900;src:url(./assets/fonts/fredoka-latin-700-normal.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
@@ -254,7 +255,44 @@ function dogOffice(r) {
   cx.lineWidth = 16; cx.strokeStyle = INK; cx.beginPath(); cx.moveTo(192, H * .585); cx.lineTo(168 + (mx - 108) * .15, H * .545); cx.stroke(); cx.strokeStyle = '#8f6bd8'; cx.lineWidth = 9; cx.stroke();
   mid(() => { if (r > G.woof2) cap('"…woof."', H * .735, 36); }); }
 function dog(r) { r < G.office ? dogCall(r) : dogOffice(r); tag(4); }
-function draw(r) { cx.setTransform(D * S, 0, 0, D * S, 0, 0); if (qs.get('s') === 'dog') dog(r); else if (qs.get('s') === 'late') late(r); else if (qs.get('s') === 'sick') sick(r); else r < T.reveal ? call(r) : room(r); }
+
+// ---- ?s=gran -------------------------------------------------------------------------------------------------
+const M = { boss: 1.5, opts: 2.6, gran: 3.8, hush: 5.2, love: 6.0, dinner: 7.2, bring: 8.8, pop: 10.0 };
+function heart(x, y, k, fill = '#ff4d6d', lw = 7) { cx.save(); cx.translate(x, y); cx.scale(k, k); cx.beginPath(); cx.moveTo(0, 34); cx.bezierCurveTo(-58, -4, -38, -46, 0, -18); cx.bezierCurveTo(38, -46, 58, -4, 0, 34); cx.closePath(); cx.fillStyle = fill; cx.fill(); if (lw) { cx.strokeStyle = INK; cx.lineWidth = lw; cx.lineJoin = 'round'; cx.stroke(); } cx.restore(); }
+// Kelvin in Grandma's wig: sprout still poking out, purple face clear, so only the boss is fooled
+function gran(x, y, size, face, t, talk) { const k = size / 400; drawKelvin(cx, x, y, size, face, t, talk); cx.save(); cx.translate(x, y); cx.scale(k, k); cx.lineJoin = 'round';
+  const curls = [[-138, -36, 30], [138, -36, 30], [-134, -78, 34], [134, -78, 34], [-108, -118, 36], [108, -118, 36], [-68, -144, 36], [68, -144, 36], [-26, -154, 31], [26, -154, 31]];
+  cx.strokeStyle = INK; cx.lineWidth = 8; for (const [a, b, r] of curls) { cx.beginPath(); cx.arc(a, b, r, 0, 7); cx.stroke(); } cx.fillStyle = '#d9dde6'; for (const [a, b, r] of curls) { cx.beginPath(); cx.arc(a, b, r, 0, 7); cx.fill(); } cx.strokeStyle = '#a7afbf'; cx.lineWidth = 6; cx.lineCap = 'round'; for (const [a, b, r] of curls) { cx.beginPath(); cx.arc(a, b, r * .5, .4, 4.2); cx.stroke(); }
+  cx.strokeStyle = '#c9973f'; cx.lineWidth = 9; for (const d of [-1, 1]) { cx.beginPath(); cx.arc(d * 64, -20, 56, 0, 7); cx.stroke(); } cx.beginPath(); cx.moveTo(-10, -26); cx.quadraticCurveTo(0, -36, 10, -26); cx.stroke();
+  cx.fillStyle = '#ff8fab'; cx.strokeStyle = INK; cx.lineWidth = 8; cx.beginPath(); cx.moveTo(-150, 74); cx.quadraticCurveTo(0, 158, 150, 74); cx.quadraticCurveTo(168, 150, 96, 186); cx.lineTo(0, 158); cx.lineTo(-96, 186); cx.quadraticCurveTo(-168, 150, -150, 74); cx.closePath(); cx.fill(); cx.stroke(); cx.fillStyle = '#fff'; for (const q of [-104, -62, -20, 20, 62, 104]) { cx.beginPath(); cx.arc(q, 146 - Math.abs(q) * .22, 7, 0, 7); cx.fill(); } box(-17, 116, 34, 30, 10, '#ffd23f', 6); cx.restore(); }
+function lovestruck(x, y, s, talk, r) { boss(x, y, s, talk); cx.save(); cx.translate(x, y); cx.scale(s, s); cx.fillStyle = '#5f7f95'; cx.fillRect(-100, -112, 200, 98); const b = 1 + Math.abs(Math.sin(r * 7)) * .16; heart(-54, -44, 1.25 * b); heart(54, -44, 1.25 * b); cx.fillStyle = 'rgba(255,120,150,.6)'; for (const d of [-1, 1]) { cx.beginPath(); cx.ellipse(d * 92, 18, 22, 13, 0, 0, 7); cx.fill(); } cx.restore(); }
+function granCall(r) { cx.fillStyle = '#bcdcc4'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#a9cfb3'; for (let y = 0; y < H; y += 60) for (let x = (y / 60 % 2) * 30; x < W; x += 60) { cx.beginPath(); cx.arc(x, y, 7, 0, 7); cx.fill(); } box(18, 116, 98, 104, 6, '#fff', 5); text('🎂', 67, 170, 50, INK); cx.fillStyle = '#8a5a34'; cx.fillRect(0, H * .66, W, H);
+  const ky = H * .45;
+  if (r < M.gran) { let face = { ...FACES.beg, look: .5 }, talk = 0; if (r < M.boss) talk = said(r, .08, 1.35); else if (r < M.opts) face = { ...FACES.panic, wobble: 0 }; else face = { ...FACES.panic, wobble: 0, look: Math.sin(r * 13) > 0 ? 1 : -1 }; drawKelvin(cx, 172, ky, 280, face, r, talk); }
+  else { const lt = r - M.gran, dy = lt < .14 ? 500 * (lt / .14) : 500 * (1 - ease((lt - .14) / .24)), hush = r > M.hush; if (lt < .14) drawKelvin(cx, 172, ky + dy, 280, FACES.panic, 1, 0); else gran(172, ky + dy, 280, hush ? { ...FACES.neutral, look: r % .5 > .25 ? .9 : .6, sweat: 1 } : { ...FACES.beg, look: .5 }, hush ? 1 : 1 + lt * .5, said(r, 4.28, 5.0)); }
+  box(-20, H * .63, W + 40, 40, 6, '#b77a48', 5); cx.fillStyle = '#8a5a34'; cx.fillRect(0, H * .63 + 40, W, H); tile(r, said(r, 1.55, 2.5));
+  mid(() => { if (r < M.boss) { cap('Need Monday off 🎂', H * .635, 29, '#fff', '#d92b3a'); cap('"It\'s Grandma\'s', H * .635 + 50, 29); cap('birthday!"', H * .635 + 92, 29); }
+    else if (r < M.opts) { cap('Boss: "Her THIRD', H * .67, 31); cap('this year."', H * .67 + 47, 31); }
+    else if (r < M.gran) { const lt = r - M.opts, c = 3 - Math.min(2, Math.floor(lt / .4));
+      box(45, H * .67, 146, 78, 16, '#d92b3a', 4); text('PUT', 118, H * .67 + 26, 26, '#fff'); text('GRANDMA ON', 118, H * .67 + 54, 21, '#fff'); box(199, H * .67, 146, 78, 16, '#2fae66', 4); text('TELL THE', 272, H * .67 + 26, 26, '#fff'); text('TRUTH', 272, H * .67 + 54, 26, '#fff');
+      const z = 1 + (1 - (lt % .4) / .4) * .3; cx.save(); cx.translate(195, H * .67 - 26); cx.scale(z, z); box(-26, -26, 52, 52, 26, '#ffd23f', 4); text(String(c), 0, 2, 32, INK); cx.restore(); }
+    else if (r > M.gran + .4 && r < M.hush) cap('"Hello, dear!"', H * .71, 36); }); }
+function inLove(r) { const t = r - M.love; cx.save(); cx.translate(0, -120); office(); cx.restore(); cx.fillStyle = `rgba(255,150,180,${Math.min(.75, t * 2.5)})`; cx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 12; i++) { const p = (t * .9 + i * .19) % 1, x = (i * 97 % 380) + Math.sin(r * 3 + i) * 12; heart(x, H * (.95 - p * .95), .34 + (i % 3) * .14, '#ff6b8a', 8); }
+  if (t < .25) boss(W / 2 - 12, H * .44, .92, 0); else lovestruck(W / 2 - 12, H * .44, .92, said(r, 6.3, 7.1), r); if (t > .25) mid(() => { cap('Boss: "…is she', H * .695, 32); cap('SINGLE?"', H * .695 + 48, 34); }); }
+function dinner(r) { const g = cx.createLinearGradient(0, 0, 0, H * .7); g.addColorStop(0, '#2a1e4a'); g.addColorStop(1, '#7a3b64'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.fillStyle = '#4a2440'; cx.fillRect(0, H * .68, W, H);
+  cx.fillStyle = '#ffe9a8'; for (let i = 0; i < 16; i++) { cx.beginPath(); cx.arc(i * 71 % 390, 128 + i * 47 % 130, 1.5 + (i % 3) * .6, 0, 7); cx.fill(); } cx.beginPath(); cx.arc(196, 168, 26, 0, 7); cx.fill(); cx.fillStyle = '#3a2652'; cx.beginPath(); cx.arc(207, 160, 22, 0, 7); cx.fill(); lights(96);
+  const pop = r > M.pop, br = r > M.bring, sz = pop ? 200 : 176;
+  gran(98, H * .44, sz, pop ? { ...FACES.panic, wobble: 0, eye: 1.9, pupil: .4, open: 1, sweat: 1, look: 0 } : br ? { ...FACES.panic, wobble: 0, open: .1, look: .7 } : { ...FACES.beg, sweat: 1, look: .7 }, pop ? 1 : 1 + (r - M.dinner) * .3, said(r, 7.35, 8.65));
+  const bx = 290, by = H * .44; if (!br) lovestruck(bx, by, .5, 0, r); else boss(bx, by, .5, said(r, 8.9, 9.75), r > 8.84 && r < 8.92);
+  cx.fillStyle = INK; cx.beginPath(); cx.moveTo(bx - 64, by - 58); cx.quadraticCurveTo(bx - 50, by - 104, bx + 10, by - 92); cx.quadraticCurveTo(bx + 62, by - 92, bx + 63, by - 58); cx.quadraticCurveTo(bx + 20, by - 82, bx - 64, by - 58); cx.fill();
+  cx.strokeStyle = INK; cx.lineWidth = 9; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(bx - 62, H * .575); cx.lineTo(bx - 74, H * .50); cx.stroke(); cx.strokeStyle = '#3fa85a'; cx.lineWidth = 5; cx.stroke(); cx.fillStyle = '#e8313f'; cx.strokeStyle = INK; cx.lineWidth = 4; cx.beginPath(); cx.arc(bx - 76, H * .485, 15, 0, 7); cx.fill(); cx.stroke(); cx.beginPath(); cx.arc(bx - 76, H * .485, 7, .3, 4.4); cx.stroke();
+  cx.fillStyle = '#fff'; cx.strokeStyle = INK; cx.lineWidth = 5; cx.beginPath(); cx.roundRect(-10, H * .575, W + 20, 30, 8); cx.fill(); cx.stroke(); cx.fillStyle = '#e8313f'; cx.beginPath(); cx.moveTo(6, H * .575 + 30); for (let i = 0; i <= 10; i++) cx.lineTo(6 + i * 37.8, H * .575 + (i % 2 ? 78 : 62)); cx.lineTo(W - 6, H * .575 + 30); cx.closePath(); cx.fill(); cx.stroke();
+  box(184, H * .575 - 62, 20, 62, 4, '#fff8e6', 4); const fl = Math.sin(r * 21) * 2; const gl = cx.createRadialGradient(194, H * .575 - 78, 2, 194, H * .575 - 78, 70); gl.addColorStop(0, 'rgba(255,210,90,.75)'); gl.addColorStop(1, 'rgba(255,210,90,0)'); cx.fillStyle = gl; cx.fillRect(120, H * .575 - 150, 148, 148); cx.fillStyle = '#ffb02e'; cx.beginPath(); cx.moveTo(194 + fl, H * .575 - 96); cx.quadraticCurveTo(206, H * .575 - 72, 194, H * .575 - 64); cx.quadraticCurveTo(182, H * .575 - 72, 194 + fl, H * .575 - 96); cx.fill();
+  for (const x of [98, 292]) { cx.fillStyle = '#fff'; cx.strokeStyle = INK; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(x, H * .575 + 3, 46, 9, 0, 0, 7); cx.fill(); cx.stroke(); }
+  mid(() => { if (!br) { cap('"Give Kelvin', H * .69, 31); cap('a raise, dear."', H * .69 + 46, 31); } else if (r > M.bring + .05) { cap('Boss: "Bring him', H * .69, 31); cap('MONDAY."', H * .69 + 46, 33); } }); }
+function granny(r) { r < M.love ? granCall(r) : r < M.dinner ? inLove(r) : dinner(r); tag(5); }
+function draw(r) { cx.setTransform(D * S, 0, 0, D * S, 0, 0); if (qs.get('s') === 'gran') granny(r); else if (qs.get('s') === 'dog') dog(r); else if (qs.get('s') === 'late') late(r); else if (qs.get('s') === 'sick') sick(r); else r < T.reveal ? call(r) : room(r); }
 let go = !qs.has('wait'), t0 = null; addEventListener('message', e => { if (e.data && e.data.beat === 'go') go = true; });
 function frame(now) { if (go && t0 === null) t0 = now; draw(qs.has('at') ? +qs.get('at') : t0 === null ? 0 : (now - t0) / 1000); requestAnimationFrame(frame); }
 (async () => { try { await Promise.all([document.fonts.load('700 20px Fredoka')]); } catch (e) {} requestAnimationFrame(frame); })();

@@ -1,0 +1,97 @@
+{
+ "title": "Kelvin's Excuses #5: Grandma's birthday",
+ "durationMs": 10650,
+ "storyTag": "@gamebyvote",
+ "music": false,
+ "screens": [
+  {
+   "id": "t",
+   "src": "../pov/skit.html?s=gran&wait=1"
+  }
+ ],
+ "startScreen": "t",
+ "captions": [],
+ "outro": {
+  "big": "",
+  "sub": "",
+  "options": []
+ },
+ "timeline": [
+  [
+   0,
+   "cue",
+   "t:go"
+  ]
+ ],
+ "taps": [],
+ "voice": [
+  {
+   "t": 0.05,
+   "text": "It's Grandma's birthday!",
+   "voice": "bm_george",
+   "speed": 1.25
+  },
+  {
+   "t": 1.55,
+   "text": "Her third this year.",
+   "voice": "am_michael",
+   "speed": 1.2
+  },
+  {
+   "t": 4.25,
+   "text": "Hello, dear!",
+   "voice": "bm_george",
+   "speed": 0.95,
+   "pitch": 1.38
+  },
+  {
+   "t": 6.28,
+   "text": "Is she single?",
+   "voice": "am_michael",
+   "speed": 1.1
+  },
+  {
+   "t": 7.3,
+   "text": "Give Kelvin a raise, dear.",
+   "voice": "bm_george",
+   "speed": 0.98,
+   "pitch": 1.38
+  },
+  {
+   "t": 8.88,
+   "text": "Bring him Monday.",
+   "voice": "am_michael",
+   "speed": 1.05
+  }
+ ],
+ "sfx": [
+  {
+   "t": 2.6,
+   "sound": "tick"
+  },
+  {
+   "t": 3.0,
+   "sound": "tick"
+  },
+  {
+   "t": 3.4,
+   "sound": "tick"
+  },
+  {
+   "t": 3.85,
+   "sound": "whoosh"
+  },
+  {
+   "t": 6.0,
+   "sound": "swoon"
+  },
+  {
+   "t": 7.2,
+   "sound": "serenade"
+  },
+  {
+   "t": 10.0,
+   "sound": "freeze"
+  }
+ ]
+}

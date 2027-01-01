@@ -113,6 +113,24 @@ def squeak():
     """Wet mop on a floor."""
     t = _t(.26); f = 900 + 500 * np.sin(np.pi * t / .26); return ((np.sin(2 * np.pi * np.cumsum(f) / SR) * .16 + _noise(len(t), 5, 9) * .25) * np.sin(np.pi * t / .26)).astype(np.float32)
 
+def swoon():
+    """Rising harp run with a little shimmer: love at first sight."""
+    out = np.zeros(int(SR * 1.3), np.float32)
+    for i, m in enumerate((60, 64, 67, 71, 72, 76, 79, 83, 84)):
+        t = _t(.7); f = 440 * 2 ** ((m - 69) / 12); a = (np.sin(2 * np.pi * f * t) + .35 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 6) * .051; j = int(i * .06 * SR); n = min(len(a), len(out) - j); out[j:j + n] += a[:n]
+    return out
+
+def serenade():
+    """3.4 s of soft plucked waltz for the dinner (original)."""
+    out = np.zeros(int(SR * 3.5), np.float32)
+    def pluck(at, m, g, k=5):
+        t = _t(.6); f = 440 * 2 ** ((m - 69) / 12); a = sum(np.sin(2 * np.pi * f * h * t) / h ** 1.5 for h in (1, 2, 3, 4)) * np.exp(-t * k) * g; j = int(at * SR); n = min(len(a), len(out) - j)
+        if n > 0: out[j:j + n] += a[:n]
+    for bar, (root, chord) in enumerate(((45, (60, 64)), (50, (62, 65)), (40, (59, 64)), (45, (60, 64)))):
+        b = bar * .84; pluck(b, root, .13, 4); [pluck(b + q, m, .055) for q in (.28, .56) for m in chord]
+    for at, m in ((0, 76), (.56, 74), (.84, 77), (1.4, 76), (1.68, 74), (1.96, 71), (2.24, 68), (2.52, 69)): pluck(at, m, .09, 4)
+    return out * .4 * np.minimum(1, (3.5 - _t(3.5)[:len(out)]) / .2).astype(np.float32)
+
 def quack():
     t = _t(0.2); ph = 2 * np.pi * np.cumsum(330 - 500 * t) / SR
     return (np.tanh(sum(np.sin(ph * k) for k in range(1, 7))) * np.sin(2 * np.pi * 1100 * t) * np.sin(np.pi * t / .2) * .45).astype(np.float32)
@@ -137,7 +155,7 @@ def bang():
     t = _t(0.45); rng = np.random.default_rng(3)
     return (np.sin(2 * np.pi * 60 * t) * np.exp(-t * 9) * .9 + rng.uniform(-1, 1, len(t)) * np.exp(-t * 30) * .5).astype(np.float32)
 
-SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze, "cough": cough, "whoosh": whoosh, "shower": shower, "flood": flood, "scream": scream, "crash": crash, "drip": drip, "quack": quack, "tada": tada, "squeak": squeak}
+SOUNDS = {"beepclick": beepclick, "bang": bang, "ring": ring, "buzz": buzz, "ding": ding, "tick": tick, "heart": heart, "freeze": freeze, "cough": cough, "whoosh": whoosh, "shower": shower, "flood": flood, "scream": scream, "crash": crash, "drip": drip, "quack": quack, "tada": tada, "squeak": squeak, "swoon": swoon, "serenade": serenade}
 
 def main(name, seconds, out_path):
     ep = json.loads((VIDEO / "episodes" / name / "episode.json").read_text())
@@ -153,6 +171,8 @@ def main(name, seconds, out_path):
         for line in ep["voice"]:
             a, sr = k.create(line["text"], voice=line.get("voice", DEFAULT_VOICE), speed=line.get("speed", 1.05), lang="en-us")
             assert sr == SR
+            if line.get("pitch"):  # cartoon voice: 1.3 = higher and proportionally shorter (slow the speed to compensate)
+                a = np.interp(np.arange(0, len(a), line["pitch"]), np.arange(len(a)), a)
             end = line["t"] + len(a) / SR
             print(f"{line['t']:5.2f}-{end:5.2f}s  {line['text']}")
             put(line["t"], a.astype(np.float32))
